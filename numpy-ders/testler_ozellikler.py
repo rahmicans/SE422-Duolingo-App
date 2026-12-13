@@ -276,7 +276,7 @@ def ozet_testleri():
                 f"Özet: {dosya.name} sırası/ünitesi müfredatla uyuşmuyor ({bilgi.get('unite')})")
         eksik = [b for b in BOLUMLER if b not in govde]
         kontrol(not eksik, f"Özet: {dosya.name} eksik bölümler {eksik}")
-        kontrol(re.search(r"\((Slayt|Task) \d", govde), f"Özet: {dosya.name} slayt numarası içermiyor")
+        kontrol(re.search(r"\((Slayt \d|Task [\dA-Z]|Defter: )", govde), f"Özet: {dosya.name} slayt/defter atfı içermiyor")
         for ek in re.findall(r"^> \*\*Ek bilgi.*$", govde, re.M):
             kontrol("Kaynak:" in ek, f"Özet: {dosya.name} kaynaksız ek bilgi: {ek[:60]}")
         # Kod çıktıları gerçek çalıştırmayla aynı mı (dosyaya yazmadan)

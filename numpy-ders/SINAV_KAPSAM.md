@@ -112,6 +112,43 @@
 | 16. Ödev 1 – Sınav kavramları | Task 3: CPython küçük tamsayı önbelleği (`hw1-t3`) | slayt dışı | HW1 | içi | Homework 1 (content/odev1.md) Analysis kavramları; hoca: 'This homework will be embedded in the Midterm exam.' |
 | 16. Ödev 1 – Sınav kavramları | Task 4: Kesme ve yuvarlama (`hw1-t4`) | slayt dışı | HW1 | içi | Homework 1 (content/odev1.md) Analysis kavramları; hoca: 'This homework will be embedded in the Midterm exam.' |
 | 16. Ödev 1 – Sınav kavramları | Task 5: NumPy broadcasting ve z-skoru (`hw1-t5`) | slayt dışı | HW1 | içi | Homework 1 (content/odev1.md) Analysis kavramları; hoca: 'This homework will be embedded in the Midterm exam.' |
+| 17. Veri Görselleştirme: İlkeler ve Mimari | Görselleştirmenin temelleri ve Gestalt (`gv-temel`) | 1–5 | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 17. Veri Görselleştirme: İlkeler ve Mimari | Data-ink, renk ve sık yapılan hatalar (`gv-murekkep`) | 6–9 | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 17. Veri Görselleştirme: İlkeler ve Mimari | Matplotlib mimarisi: Artist, Figure ve Axes (`gv-mimari`) | 10–14 | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 17. Veri Görselleştirme: İlkeler ve Mimari | pyplot ve nesne yönelimli (OO) arayüz (`gv-arayuz`) | 15–19 | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 17. Veri Görselleştirme: İlkeler ve Mimari | Seaborn: istatistiksel görselleştirme (`gv-seaborn`) | 20–24 | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 18. Grafik Türleri ve Uygulama | Matplotlib ile ilk grafikler (`gt-mpl`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 18. Grafik Türleri ve Uygulama | Figure, Axes ve subplots (`gt-subplot`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 18. Grafik Türleri ve Uygulama | Seaborn veri setleri ve fonksiyon aileleri (`gt-seaborn`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 18. Grafik Türleri ve Uygulama | Doğru grafiği seçmek (`gt-secim`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 18. Grafik Türleri ve Uygulama | Pandas ile çizim ve kaydetme (`gt-pandas`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 19. Pandas: Ek İçerik | Ham veriye erişim: array, to_numpy, dtype (`pd2-ham`) | slayt dışı | 1.5 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 19. Pandas: Ek İçerik | Satır ve sütunla işlem: sub ve axis (`pd2-hizalama`) | slayt dışı | 1.5 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 19. Pandas: Ek İçerik | Eksik veri, karşılaştırmalar ve boolean indirgemeler (`pd2-karsilastirma`) | slayt dışı | 1.5 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 19. Pandas: Ek İçerik | Tanımlayıcı istatistik ve standardizasyon (`pd2-istatistik`) | slayt dışı | 1.5 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 19. Pandas: Ek İçerik | merge türleri ve frekans tabloları (`pd2-birlestir`) | slayt dışı | 1.5 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 20. Lineer Cebir: Vektörler ve Matrisler | Vektörler: toplama ve skalerle çarpma (`la-vektor`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 20. Lineer Cebir: Vektörler ve Matrisler | Nokta çarpım ve vektörel çarpım (`la-carpim`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 20. Lineer Cebir: Vektörler ve Matrisler | Matrisler ve matris çarpımı (`la-matris`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 20. Lineer Cebir: Vektörler ve Matrisler | Özellikler, ters matris ve görselleştirme (`la-ozellik`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 21. İstatistik ve Olasılık | Merkezi eğilim: ortalama, medyan, mod (`ist-merkez`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 21. İstatistik ve Olasılık | Yayılım: varyans, standart sapma, görselleştirme (`ist-yayilim`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 21. İstatistik ve Olasılık | Olasılık temelleri: örnek uzay ve olaylar (`ol-temel`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 21. İstatistik ve Olasılık | Koşullu olasılık, bağımsızlık ve Bayes (`ol-kosullu`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 21. İstatistik ve Olasılık | Olasılık dağılımları ve merkezi limit teoremi (`ol-dagilim`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 21. İstatistik ve Olasılık | Çıkarımsal istatistik: hipotez testi ve güven aralığı (`ist-cikarim`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 22. SciPy ve Tahmine Dayalı Modelleme | scipy.stats ile istatistik (`sp-stats`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 22. SciPy ve Tahmine Dayalı Modelleme | Tahmine dayalı modelleme: türler ve süreç (`pm-giris`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 22. SciPy ve Tahmine Dayalı Modelleme | Lineer regresyon (`pm-regresyon`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 22. SciPy ve Tahmine Dayalı Modelleme | Model değerlendirme ve iyileştirme (`pm-metrik`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 23. Sınıflandırma ve Kümeleme | Sınıflandırma ve lojistik regresyon (`sn-lojistik`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 23. Sınıflandırma ve Kümeleme | scikit-learn ile sınıflandırma iş akışı (`sn-surec`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 23. Sınıflandırma ve Kümeleme | Sınıflandırma metrikleri (`sn-metrik`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 23. Sınıflandırma ve Kümeleme | Gözetimsiz öğrenme ve K-means (`km-kmeans`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 23. Sınıflandırma ve Kümeleme | Kümeleme değerlendirme ve uygulamalar (`km-degerlendirme`) | slayt dışı | 1.3 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 24. Ödev 2 – Kavramlar | Task A: Veri temizleme ve kategori analizi (`hw2-a`) | slayt dışı | 1.5 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 24. Ödev 2 – Kavramlar | Task B: Lineer cebir ile gelir hesabı (`hw2-b`) | slayt dışı | 1.5 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
+| 24. Ödev 2 – Kavramlar | Task C: Döngü ve vektörleştirme (`hw2-c`) | slayt dışı | 1.5 | dışı | Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında. |
 
 ## Belirsiz işaretlenenler (karar bekliyor)
 

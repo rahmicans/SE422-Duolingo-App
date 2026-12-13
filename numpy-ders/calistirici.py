@@ -9,13 +9,20 @@ sunucu bu süreci öldürüp yeniden başlatabilir.
 """
 
 import ast
+import base64
 import builtins
 import contextlib
 import io
 import json
+import os
 import sys
 import time
 import traceback
+import warnings
+
+# Grafikler pencere açmadan (Agg) çizilir; terminal onları PNG olarak gösterir
+os.environ.setdefault("MPLBACKEND", "Agg")
+warnings.filterwarnings("ignore", message=".*non-interactive.*")
 
 import numpy as np
 import pandas as pd
@@ -48,6 +55,24 @@ def hata_satiri(hata):
     return satir
 
 
+def grafikleri_al(maks=6):
+    """Kodun çizdiği matplotlib figürlerini base64 PNG listesi olarak döndürür ve kapatır."""
+    plt = sys.modules.get("matplotlib.pyplot")
+    if plt is None:
+        return []
+    gorseller = []
+    try:
+        for no in plt.get_fignums()[:maks]:
+            tampon = io.BytesIO()
+            plt.figure(no).savefig(tampon, format="png", dpi=80, bbox_inches="tight")
+            gorseller.append(base64.b64encode(tampon.getvalue()).decode("ascii"))
+    except Exception:  # noqa: BLE001 - grafik alınamazsa çıktıyı bozmasın
+        pass
+    finally:
+        plt.close("all")
+    return gorseller
+
+
 def calistir_ayrintili(kod, ad_alani, yankila=False, stderr_ayri=True):
     """Kodu çalıştırır; cikti, stderr, hata (traceback metni), hata_tipi, hata_mesaji, satir ve sure döndürür.
 
@@ -72,7 +97,7 @@ def calistir_ayrintili(kod, ad_alani, yankila=False, stderr_ayri=True):
         except BaseException as h:  # noqa: B036 - kullanıcı kodu her şeyi fırlatabilir
             sonuc.update(hata=hata_metni(h), hata_tipi=type(h).__name__, hata_mesaji=str(h), satir=hata_satiri(h))
     sonuc.update(cikti=cikti.getvalue(), stderr=hata_akisi.getvalue() if stderr_ayri else "",
-                 sure=round(time.perf_counter() - baslangic, 4))
+                 sure=round(time.perf_counter() - baslangic, 4), gorseller=grafikleri_al())
     return sonuc
 
 

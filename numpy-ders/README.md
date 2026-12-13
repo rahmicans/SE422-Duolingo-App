@@ -1,6 +1,6 @@
 # SE 422 — Python & Veri Bilimi Çalışma Uygulaması
 
-SE 422 Introduction to Data Science dersinin 15 slayt destesini (617 slayt) Duolingo tarzında,
+SE 422 Introduction to Data Science dersinin slayt destelerini, Jupyter defterlerini ve ödevlerini (641 slayt + 7 defter) Duolingo tarzında,
 dersi ilk kez alan birinin öğrenebileceği şekilde öğreten uygulama. Her bölüm bir slayt destesine,
 her ders bir slayt aralığına karşılık gelir.
 
@@ -21,9 +21,20 @@ her ders bir slayt aralığına karşılık gelir.
 | 13 | NumPy Bölüm 1 | NumPy_part1 |
 | 14 | NumPy Bölüm 2 | NumPy_part2 |
 | 15 | Pandas | Pandas |
+| 16 | Ödev 1 – Sınav kavramları (isteğe bağlı) | Homework 1 |
+| 17 | Veri Görselleştirme: İlkeler ve Mimari | python_visual |
+| 18 | Grafik Türleri ve Uygulama | Visualization.ipynb |
+| 19 | Pandas: Ek İçerik | Pandas_Content.ipynb |
+| 20 | Lineer Cebir: Vektörler ve Matrisler | matrix_vectors.ipynb |
+| 21 | İstatistik ve Olasılık | Descriptive_Statistics / Probability / Inferential_statistics |
+| 22 | SciPy ve Tahmine Dayalı Modelleme | Scipy_Short_Introduction / Predictive_Modeling |
+| 23 | Sınıflandırma ve Kümeleme | Classification / Clustering |
+| 24 | Ödev 2 – Kavramlar (isteğe bağlı) | Homework 2 (`content/odev2.md`) |
 
-- 80 ders, 668 soru (çoktan seçmeli, doğru/yanlış, boşluk doldurma, sıralama, eşleştirme, çıktı yazma),
-  39 otomatik kontrol edilen kod alıştırması
+Bölüm 17–24 Module 2 konularıdır (ara sınav kapsamı dışında). Terminal, Matplotlib/Seaborn grafiklerini çıktının altında resim olarak gösterir.
+
+- 126 ders, 960 soru (çoktan seçmeli, doğru/yanlış, boşluk doldurma, sıralama, eşleştirme, çıktı yazma),
+  45 otomatik kontrol edilen kod alıştırması
 - **Benzer sorularla pekiştirme:** yanlış cevaplanan sorunun yerine aynı dersten yeni üretilmiş benzer bir soru gelir;
   Pekiştir bölümü de ezber yerine her seferinde yeni sorular sorar (hesaplama, hepsini seç, hatayı bul,
   kodu tamamla, satır sıralama, hangisi doğru/yanlış, doğru/yanlış). Her ders için sorular sunucuda üretilir

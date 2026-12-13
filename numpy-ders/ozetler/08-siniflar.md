@@ -184,7 +184,7 @@ class Sayac:
 Sayac().artir()
 ```
 ```cikti
-TypeError: artir() takes 0 positional arguments but 1 was given
+TypeError: Sayac.artir() takes 0 positional arguments but 1 was given
 ```
 
 - **Private özniteliğe dışarıdan erişmeye çalışmak:** `hesap.__balance` → `AttributeError`; accessor kullan.

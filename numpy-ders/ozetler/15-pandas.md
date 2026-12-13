@@ -133,7 +133,7 @@ Data columns (total 3 columns):
  1   Age     4 non-null      int64 
  2   Major   4 non-null      object
 dtypes: int64(1), object(2)
-memory usage: 224.0+ bytes
+memory usage: 228.0+ bytes
              Age
 count   4.000000
 mean   26.250000

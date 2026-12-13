@@ -7,7 +7,7 @@ kaynak: Homework 1
 
 > ⚠️ Yapay zekâ ile üretildi; slayt ve ödev metniyle karşılaştır.
 >
-> Bu özet ödevin **çözümü değildir**; ödevin "Analysis" kısımlarında beklenen kavrayışı sınav için toparlar. Kod örnekleri kavramı göstermeye yetecek kadar kısadır. Sürüme veya ortama bağlı her çıktı bu ortamda (CPython 3.9.6, NumPy 2.0.2) çalıştırılarak üretildi; kendi sürümünde farklı çıkabilir.
+> Bu özet ödevin **çözümü değildir**; ödevin "Analysis" kısımlarında beklenen kavrayışı sınav için toparlar. Kod örnekleri kavramı göstermeye yetecek kadar kısadır. Sürüme veya ortama bağlı her çıktı bu ortamda (CPython 3.14.3, NumPy 2.5.4) çalıştırılarak üretildi; kendi sürümünde farklı çıkabilir.
 
 ## Bölümün amacı
 
@@ -48,7 +48,7 @@ except RecursionError as e:
 ```
 ```cikti
 1000
-RecursionError: maximum recursion depth exceeded in comparison
+RecursionError: maximum recursion depth exceeded
 ```
 
 Alternatifler, aynı işi yapmanın önerilen yollarıdır: düz bir `for` döngüsü ya da değerleri **tembel** (lazy) üreten bir generator ifadesi. Generator değerleri istendikçe üretir ve bellekte tüm listeyi tutmaz:
@@ -121,7 +121,7 @@ for v in ["-6", "-5", "256", "257"]:
     print(v, a == b, a is b)
 ```
 ```cikti
-3.9.6
+3.14.3
 -6 True False
 -5 True True
 256 True True
@@ -302,7 +302,7 @@ ValueError: operands could not be broadcast together with shapes (3,4) (3,)
 2. Özyinelemeli çözüm O(n) kullanır (her çağrı bir frame), döngülü çözüm O(1) ek bellek kullanır.
 3. Diğer operandın `__radd__` metodunu dener. O da `NotImplemented` dönerse ya da yoksa `TypeError` fırlatılır.
 4. `sum` 0'dan başlar ve ilk işlem `0 + v1` olur. `int` Vector'ü bilmediği için `v1.__radd__(0)` çağrılır.
-5. `True False` (bu ortamda, CPython 3.9.6, çalıştırıldı). 257 önbellek aralığı -5…256'nın dışındadır.
+5. `True False` (bu ortamda, CPython 3.14.3, çalıştırıldı). 257 önbellek aralığı -5…256'nın dışındadır.
 6. Aynı kod bloğundaki literal sabitler derleyicide tek nesneye birleşebilir (sabit katlama). Bu durumda `is` önbellek dışındaki sayılarda bile True çıkar ve sınır yanlış ölçülür.
 7. `0`, `2`, `-2`.
 8. Tam .5'li değerlerde hep yukarı yuvarlamanın yarattığı sistematik sapmayı (bias) azaltır.

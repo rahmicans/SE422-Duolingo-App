@@ -128,6 +128,46 @@
    "baslik": "HW1",
    "kapsam": "ici",
    "not": "Homework 1 (content/odev1.md) Analysis kavramları; hoca: 'This homework will be embedded in the Midterm exam.'"
+  },
+  "u-gorsel": {
+   "baslik": "1.3",
+   "kapsam": "disi",
+   "not": "Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında."
+  },
+  "u-grafik": {
+   "baslik": "1.3",
+   "kapsam": "disi",
+   "not": "Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında."
+  },
+  "u-pd2": {
+   "baslik": "1.5",
+   "kapsam": "disi",
+   "not": "Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında."
+  },
+  "u-la": {
+   "baslik": "1.3",
+   "kapsam": "disi",
+   "not": "Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında."
+  },
+  "u-ist": {
+   "baslik": "1.3",
+   "kapsam": "disi",
+   "not": "Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında."
+  },
+  "u-model": {
+   "baslik": "1.3",
+   "kapsam": "disi",
+   "not": "Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında."
+  },
+  "u-ml": {
+   "baslik": "1.3",
+   "kapsam": "disi",
+   "not": "Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında."
+  },
+  "u-hw2": {
+   "baslik": "1.5",
+   "kapsam": "disi",
+   "not": "Module 2 konusu (Aralık 2026 materyali); ara sınav (Module 1) kapsamı dışında."
   }
  },
  "bekleyen": [

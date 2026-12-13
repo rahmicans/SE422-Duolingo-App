@@ -12,7 +12,11 @@ import re
 import subprocess
 import sys
 import tempfile
+import warnings
 from pathlib import Path
+
+os.environ.setdefault("MPLBACKEND", "Agg")
+warnings.filterwarnings("ignore", message=".*non-interactive.*")
 
 import numpy as np
 import pandas as pd
@@ -51,6 +55,9 @@ def calistir(kod):
             exec(kod, {"np": np, "pd": pd, "__name__": "__main__"})
     except Exception as e:  # noqa: BLE001
         return tampon.getvalue(), e
+    finally:
+        if "matplotlib.pyplot" in sys.modules:
+            sys.modules["matplotlib.pyplot"].close("all")
     return tampon.getvalue(), None
 
 

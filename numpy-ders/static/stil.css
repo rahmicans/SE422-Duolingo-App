@@ -478,6 +478,7 @@ h1, h2, h3 { color: var(--baslik); font-weight: 800; }
 .t-girdi { color: #7cc8f8; margin-top: 8px; }
 .t-cikti { color: #e6f0f4; }
 .t-stderr { color: #ffb14d; }
+.t-grafik { display: block; max-width: 100%; margin: 8px 0; border-radius: 8px; background: #fff; }
 .t-hata { color: #ff8a8a; }
 .t-iz-ilgili { color: #ffd166; font-weight: 700; background: rgba(255, 209, 102, .08); }
 .t-hata-son { color: #ff6b6b; font-weight: 800; }
