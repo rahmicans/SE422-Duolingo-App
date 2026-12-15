@@ -259,7 +259,7 @@ const dersUstaMi = (ders) => ders.ogeIdleri.length > 0 && ders.ogeIdleri.every((
 const istegeBagli = (d) => d.tip !== "sinav" && (d.unite?.no !== undefined || !!d.unite?.istegeBagli || (d.tip === "ders" && !!d.ders.ekBilgi));
 const aktifDugumIndeksi = () => DUGUMLER.findIndex((d) => d.tip !== "sinav" && !durum.tamamlanan[d.id] && !istegeBagli(d));
 // Sonraya bırakılan bölümler: öğrenme yolunda sırayı bekletmez ve açık kalır, ama final sınavı için yine tamamlanmalı
-const ERTELENEN_UNITELER = new Set(["u-dosya", "u-sinif", "u-kalitim", "u-ozyineleme", "u-vt", "u-ortam", "u-np1", "u-np2"]);
+const ERTELENEN_UNITELER = new Set(["u-dosya", "u-sinif", "u-kalitim", "u-ozyineleme", "u-vt", "u-ortam", "u-np1", "u-np2", "u-pd"]);
 const ertelendi = (d) => d.tip !== "sinav" && ERTELENEN_UNITELER.has(d.unite?.id);
 // Öğrenme yolundaki kilit/aktif: "Sadece ara sınav konuları" açıkken kapsam dışı dersler ve bölümler sırayı bekletmez
 const yolGizli = (d) => sinavFiltresi() && ((d.tip === "ders" && dersSinavDisi(d.unite, d.ders)) || (d.tip === "tekrar" && kapsamBolum(d.unite) === "disi"));
@@ -1963,8 +1963,8 @@ function editorTusu(e, ed) {
 const ekran = $("#terminal-ekran");
 const TERMINAL_ANAHTAR = "se422-terminal";
 const tAyar = (() => {
-  try { return { kod: "", orijinal: "", editorYuzde: 45, tam: false, ...JSON.parse(localStorage.getItem(TERMINAL_ANAHTAR) || "{}") }; }
-  catch { return { kod: "", orijinal: "", editorYuzde: 45, tam: false }; }
+  try { return { kod: "", orijinal: "", editorYuzde: 45, tam: false, genislik: 42, ...JSON.parse(localStorage.getItem(TERMINAL_ANAHTAR) || "{}") }; }
+  catch { return { kod: "", orijinal: "", editorYuzde: 45, tam: false, genislik: 42 }; }
 })();
 const tKaydet = () => { try { localStorage.setItem(TERMINAL_ANAHTAR, JSON.stringify(tAyar)); } catch { /* yok say */ } };
 const ORNEK_KOD = "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({'ad': ['Ada', 'Can'], 'yas': [30, 25]})\nprint(df)\ndf['yas'].mean()";
@@ -1978,11 +1978,22 @@ let tZamanlayici = null;
 
 function terminaliAc() {
   $("#terminal").classList.add("acik");
+  document.body.classList.add("t-acik");
+  tGenislikAyarla(tAyar.genislik);
   setTimeout(() => editor.odak(), 250);
 }
 function terminaliKapat() {
   $("#terminal").classList.remove("acik");
+  document.body.classList.remove("t-acik");
 }
+// Terminal genişliği ekranın yüzdesi olarak saklanır; içerik ve terminal yan yana durur (içerik için en az ~360px kalır)
+function tGenislikAyarla(yuzde) {
+  const enFazla = Math.max(30, Math.min(70, ((innerWidth - 360) / innerWidth) * 100));
+  tAyar.genislik = Math.min(enFazla, Math.max(25, Number(yuzde) || 42));
+  document.body.style.setProperty("--t-gen", `${Math.max(320, Math.round((innerWidth * tAyar.genislik) / 100))}px`);
+  tKaydet();
+}
+addEventListener("resize", () => { if (document.body.classList.contains("t-acik")) tGenislikAyarla(tAyar.genislik); });
 function ekranaYaz(metin, sinif) {
   if (!metin) return null;
   const satir = document.createElement("div");
@@ -2131,6 +2142,29 @@ $("#terminal").addEventListener("keydown", (e) => {
   if (e.key === "Escape") terminaliKapat();
   if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); terminalKodu(editor.deger()); }
 });
+// Terminalin sol kenarındaki genişlik ayırıcısı: içerik ile terminal arasındaki oranı ayarlar (fare, dokunma, ok tuşları)
+(() => {
+  const ayirici = $("#t-yan-ayirici");
+  ayirici.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    ayirici.setPointerCapture(e.pointerId);
+    document.body.classList.add("surukleniyor-yatay");
+    const tasi = (ev) => tGenislikAyarla(((innerWidth - ev.clientX) / innerWidth) * 100);
+    const birak = () => {
+      document.body.classList.remove("surukleniyor-yatay");
+      ayirici.removeEventListener("pointermove", tasi);
+      ayirici.removeEventListener("pointerup", birak);
+    };
+    ayirici.addEventListener("pointermove", tasi);
+    ayirici.addEventListener("pointerup", birak);
+  });
+  ayirici.addEventListener("dblclick", () => tGenislikAyarla(42));
+  ayirici.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); tGenislikAyarla(tAyar.genislik + 3); }
+    if (e.key === "ArrowRight") { e.preventDefault(); tGenislikAyarla(tAyar.genislik - 3); }
+  });
+})();
+
 // Editör ile çıktı arasındaki sürüklenebilir ayırıcı (fare, dokunma ve ok tuşları)
 (() => {
   const ayirici = $("#t-ayirici");

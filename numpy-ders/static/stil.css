@@ -443,13 +443,19 @@ h1, h2, h3 { color: var(--baslik); font-weight: 800; }
 
 /* ================= Terminal ================= */
 .terminal {
-  position: fixed; top: 0; right: 0; bottom: 0; width: min(680px, 100vw); z-index: 60;
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(var(--t-gen, 680px), 100vw); z-index: 60;
   background: #0f1a1f; color: #d9e6ec; display: flex; flex-direction: column;
   transform: translateX(105%); transition: transform .25s ease, width .2s ease; box-shadow: -8px 0 30px rgba(0,0,0,.25);
   visibility: hidden;
 }
 .terminal.acik { transform: none; visibility: visible; }
 .terminal.tam { width: 100vw; }
+.t-yan-ayirici { position: absolute; top: 0; bottom: 0; left: -5px; width: 10px; cursor: col-resize; z-index: 2; touch-action: none; }
+.t-yan-ayirici::after { content: ""; position: absolute; top: 50%; left: 3px; width: 4px; height: 48px; margin-top: -24px; border-radius: 2px; background: #3b5560; opacity: .7; }
+.t-yan-ayirici:hover::after, .t-yan-ayirici:focus-visible::after { background: var(--mavi); opacity: 1; }
+.terminal.tam .t-yan-ayirici { display: none; }
+body.surukleniyor-yatay { user-select: none; cursor: col-resize; }
+body.surukleniyor-yatay .ders-ekran, body.surukleniyor-yatay .uygulama, body.surukleniyor-yatay .not-paneli { transition: none; }
 .terminal-ust { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 2px solid #22343c; font-weight: 800; }
 .terminal-ust .nokta { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--yesil); margin-right: 8px; }
 .terminal-ust .nokta.calisiyor { background: var(--sari); animation: nabiz 1s infinite; }
@@ -813,13 +819,29 @@ h1, h2, h3 { color: var(--baslik); font-weight: 800; }
 .kitapcik-bandi .ikon { font-size: 24px; }
 .kitapcik-bandi > div { flex: 1; min-width: 200px; }
 .kitapcik-bandi.tam { border-color: var(--yesil); background: var(--yesil-acik); }
+/* Sağdaki paneller (Notlarım 420px, terminal --t-gen) içeriğin üstüne binmez: içerik sola kayar, paneller yan yana durur */
 @media (min-width: 901px) {
-  .np-acik .ders-ekran { right: 420px; }
-  .np-acik .uygulama { margin-right: 420px; }
+  body { --np-gen: 0px; --t-yer: 0px; }
+  body.np-acik { --np-gen: 420px; }
+  /* Terminal genişliği içerik için en az 360px bırakacak şekilde sınırlanır (Notlarım açıksa onun 420px'i de hesaba katılır) */
+  body.t-acik { --t-yer: max(320px, min(var(--t-gen, 680px), calc(100vw - 360px - var(--np-gen)))); }
+  .t-acik .terminal:not(.tam) { width: var(--t-yer); }
+  .ders-ekran, .uygulama { transition: right .25s ease, margin-right .25s ease; }
+  .np-acik .ders-ekran, .t-acik .ders-ekran { right: calc(var(--np-gen) + var(--t-yer)); }
+  .np-acik .uygulama, .t-acik .uygulama { margin-right: calc(var(--np-gen) + var(--t-yer)); }
+  .t-acik .not-paneli { right: var(--t-yer); }
+  .t-acik .ders-ic { padding-left: 20px; padding-right: 20px; }
 }
 @media (min-width: 1161px) {
-  .np-acik .uygulama { grid-template-columns: 256px minmax(0, 1fr); }
-  .np-acik .sag-panel { display: none; }
+  .np-acik .uygulama, .t-acik .uygulama { grid-template-columns: 256px minmax(0, 1fr); }
+  .np-acik .sag-panel, .t-acik .sag-panel { display: none; }
+}
+@media (min-width: 1161px) and (max-width: 1500px) {
+  /* Terminal açıkken dar ekranda sol menü ikonlara iner, içerik için yer kalır */
+  .t-acik .uygulama { grid-template-columns: 96px minmax(0, 1fr); }
+  .t-acik .marka-yazi, .t-acik .menu-ogesi .yazi, .t-acik .menu-rozet { display: none; }
+  .t-acik .menu-ogesi { justify-content: center; padding: 10px; }
+  .t-acik .marka { justify-content: center; padding: 0 0 24px; }
 }
 @media (max-width: 900px) {
   .not-paneli { top: auto; left: 0; width: auto; height: min(62vh, 560px); border-left: 0; border-top: 2px solid var(--kenar); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.15); }
