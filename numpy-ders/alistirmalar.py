@@ -811,6 +811,138 @@ ALISTIRMALAR += [
             ("u['uzun'].shape == (6, 3) and 'Sex' in u['uzun'].columns", "`uzun` 6 satır (2 cinsiyet × 3 sınıf), Sex sütunu var"),
         ],
     },
+    # ---------------- Bölüm 17–23 (görselleştirme, Pandas ek, lineer cebir, istatistik, sınıflandırma) ----------------
+    {
+        "id": "gorsel-oo",
+        "bolum": "Veri Görselleştirme",
+        "baslik": "OO arayüzle iki panelli grafik",
+        "soru": "Matplotlib'in nesne yönelimli arayüzüyle:\n• `fig, ax` → `plt.subplots(1, 2)` ile yan yana iki panel\n"
+                "• Sol panelde (`ax[0]`) `aylar`/`satis` çizgi grafiği, başlığı 'Trend'\n"
+                "• Sağ panelde (`ax[1]`) aynı verinin çubuk grafiği, başlığı 'Karşılaştırma'\n"
+                "• Her iki panelin x etiketi 'Ay' · figür başlığı (suptitle) 'Satışlar'",
+        "ipucu": "ax[0].plot(...) · ax[1].bar(...) · ax[0].set_title('Trend') · ax[i].set_xlabel('Ay') · fig.suptitle('Satışlar')",
+        "baslangic": "import matplotlib.pyplot as plt\n\naylar = ['Oca', 'Şub', 'Mar', 'Nis']\nsatis = [120, 150, 90, 170]\n\n"
+                     "fig, ax = \n",
+        "cozum": "import matplotlib.pyplot as plt\n\naylar = ['Oca', 'Şub', 'Mar', 'Nis']\nsatis = [120, 150, 90, 170]\n\n"
+                 "fig, ax = plt.subplots(1, 2, figsize=(8, 3))\nax[0].plot(aylar, satis)\nax[0].set_title('Trend')\n"
+                 "ax[1].bar(aylar, satis)\nax[1].set_title('Karşılaştırma')\nfor a in ax:\n    a.set_xlabel('Ay')\n"
+                 "fig.suptitle('Satışlar')\n",
+        "kontroller": [
+            ("hasattr(u.get('ax'), 'shape') and u['ax'].shape == (2,)", "`ax` 1×2 subplots ile oluşturulmuş (iki panel)"),
+            ("len(u['ax'][0].get_lines()) >= 1", "Sol panelde bir çizgi (Line2D) var"),
+            ("len(u['ax'][1].patches) == 4", "Sağ panelde 4 çubuk (Rectangle) var"),
+            ("u['ax'][0].get_title() == 'Trend' and u['ax'][1].get_title() == 'Karşılaştırma'", "Panel başlıkları 'Trend' ve 'Karşılaştırma'"),
+            ("all(a.get_xlabel() == 'Ay' for a in u['ax'])", "İki panelin x etiketi 'Ay'"),
+            ("u['fig'].get_suptitle() == 'Satışlar'", "Figür başlığı (suptitle) 'Satışlar'"),
+        ],
+    },
+    {
+        "id": "pd2-standart",
+        "bolum": "Pandas: Ek İçerik",
+        "baslik": "axis, sub ve standardizasyon",
+        "soru": "Verilen `df` için:\n• `sutun_toplam` → her sütunun toplamı · `satir_ort` → her satırın ortalaması\n"
+                "• `fark` → her satırdan ilk satırı çıkar (`sub`, axis='columns')\n"
+                "• `z` → her sütunu standardize et: (değer − sütun ortalaması) / sütun std'si (pandas std)",
+        "ipucu": "df.sum() · df.mean(axis=1) · df.sub(df.iloc[0], axis='columns') · (df - df.mean()) / df.std()",
+        "baslangic": "import pandas as pd\n\ndf = pd.DataFrame({'X': [5.0, 7, 9, 3], 'Y': [8.0, 3, 6, 9], 'Z': [1.0, 3, 6, 2]})\n\n"
+                     "sutun_toplam = \nsatir_ort = \nfark = \nz = \n",
+        "cozum": "import pandas as pd\n\ndf = pd.DataFrame({'X': [5.0, 7, 9, 3], 'Y': [8.0, 3, 6, 9], 'Z': [1.0, 3, 6, 2]})\n\n"
+                 "sutun_toplam = df.sum()\nsatir_ort = df.mean(axis=1)\nfark = df.sub(df.iloc[0], axis='columns')\n"
+                 "z = (df - df.mean()) / df.std()\nprint(z.round(3))\n",
+        "kontroller": [
+            seri_ayni("sutun_toplam"),
+            seri_ayni("satir_ort"),
+            seri_ayni("fark"),
+            seri_ayni("z"),
+            ("np.allclose(u['z'].mean(), 0) and np.allclose(u['z'].std(), 1)", "`z`'nin sütun ortalamaları 0, std'leri 1"),
+        ],
+    },
+    {
+        "id": "la-sistem",
+        "bolum": "Lineer Cebir",
+        "baslik": "Matris çarpımı ve ters matrisle sistem çözümü",
+        "soru": "Bir kafede 3 ürün var. `fiyat` vektörü ve `adet` matrisi (satırlar günler, sütunlar ürünler) verildi:\n"
+                "• `gelir` → her günün geliri (matris-vektör çarpımı, `@`)\n"
+                "• `A_inv` → `A`'nın tersi · `x` → `A · x = B` sisteminin çözümü (`A_inv @ B`)",
+        "ipucu": "adet @ fiyat · np.linalg.inv(A) · A_inv @ B",
+        "baslangic": "import numpy as np\n\nfiyat = np.array([4, 6, 10])\nadet = np.array([[3, 1, 0],\n                 [2, 2, 1],\n                 [0, 5, 2]])\n\n"
+                     "# 2 çay + 1 kahve = 14, 1 çay + 3 kahve = 27\nA = np.array([[2, 1], [1, 3]])\nB = np.array([14, 27])\n\n"
+                     "gelir = \nA_inv = \nx = \n",
+        "cozum": "import numpy as np\n\nfiyat = np.array([4, 6, 10])\nadet = np.array([[3, 1, 0],\n                 [2, 2, 1],\n                 [0, 5, 2]])\n\n"
+                 "# 2 çay + 1 kahve = 14, 1 çay + 3 kahve = 27\nA = np.array([[2, 1], [1, 3]])\nB = np.array([14, 27])\n\n"
+                 "gelir = adet @ fiyat\nA_inv = np.linalg.inv(A)\nx = A_inv @ B\nprint(gelir, x)\n",
+        "kontroller": [
+            dizi_mi("gelir"),
+            ("np.array_equal(u['gelir'], [18, 30, 50])", "`gelir` = [18, 30, 50]"),
+            ("np.allclose(u['A_inv'] @ u['A'], np.eye(2))", "`A_inv @ A` birim matris"),
+            ("np.allclose(u['x'], [3, 8])", "`x` = [3, 8] (çay 3, kahve 8)"),
+        ],
+    },
+    {
+        "id": "ist-ozet",
+        "bolum": "İstatistik ve Olasılık",
+        "baslik": "Betimsel istatistik ve aykırı değer",
+        "soru": "Sınav puanları (`puanlar`) için:\n• `ortalama`, `medyan` · `var_pop` (ddof=0) ve `std_orn` (örneklem, ddof=1)\n"
+                "• `iqr` → Q3 − Q1 (np.percentile)\n• `fark` → listeye 300 eklenince ortalamanın ne kadar arttığı (yeni ortalama − ortalama)",
+        "ipucu": "np.mean · np.median · np.var(x) · np.std(x, ddof=1) · q1, q3 = np.percentile(x, [25, 75])",
+        "baslangic": "import numpy as np\n\npuanlar = [78, 85, 92, 68, 95, 75, 88, 72, 80, 90]\n\n"
+                     "ortalama = \nmedyan = \nvar_pop = \nstd_orn = \niqr = \nfark = \n",
+        "cozum": "import numpy as np\n\npuanlar = [78, 85, 92, 68, 95, 75, 88, 72, 80, 90]\n\n"
+                 "ortalama = np.mean(puanlar)\nmedyan = np.median(puanlar)\nvar_pop = np.var(puanlar)\n"
+                 "std_orn = np.std(puanlar, ddof=1)\nq1, q3 = np.percentile(puanlar, [25, 75])\niqr = q3 - q1\n"
+                 "fark = np.mean(puanlar + [300]) - ortalama\nprint(ortalama, medyan, var_pop, std_orn, iqr, fark)\n",
+        "kontroller": [
+            ("np.isclose(u['ortalama'], 82.3) and np.isclose(u['medyan'], 82.5)", "`ortalama` 82.3, `medyan` 82.5"),
+            ("np.isclose(u['var_pop'], r['var_pop'])", "`var_pop` popülasyon varyansı (ddof=0)"),
+            ("np.isclose(u['std_orn'], r['std_orn'])", "`std_orn` örneklem std'si (ddof=1)"),
+            ("np.isclose(u['iqr'], r['iqr'])", "`iqr` = Q3 − Q1"),
+            ("np.isclose(u['fark'], r['fark'])", "`fark`: tek aykırı değer ortalamayı yaklaşık 19.8 artırır"),
+        ],
+    },
+    {
+        "id": "ol-bayes",
+        "bolum": "İstatistik ve Olasılık",
+        "baslik": "Toplam olasılık ve Bayes teoremi",
+        "soru": "Bir spam filtresi: e-postaların %20'si spam (`P_S`). Filtre spam'lerin %90'ını işaretliyor (`P_I_S`),\n"
+                "normal e-postaların %5'ini yanlışlıkla işaretliyor (`P_I_N`).\n"
+                "• `P_I` → bir e-postanın işaretlenme olasılığı (toplam olasılık)\n"
+                "• `P_S_I` → işaretlenen bir e-postanın gerçekten spam olma olasılığı (Bayes)\n"
+                "• `bagimsiz` → iki para atışında P(A ∩ B) == P(A)·P(B) mi? (A: ilk tura, B: ikinci tura; True/False)",
+        "ipucu": "P_I = P_I_S * P_S + P_I_N * (1 - P_S) · P_S_I = P_I_S * P_S / P_I",
+        "baslangic": "P_S = 0.2\nP_I_S = 0.9\nP_I_N = 0.05\n\nP_I = \nP_S_I = \n\n"
+                     "S = {('H', 'H'), ('H', 'T'), ('T', 'H'), ('T', 'T')}\nA = {('H', 'H'), ('H', 'T')}\nB = {('H', 'H'), ('T', 'H')}\n"
+                     "bagimsiz = \n",
+        "cozum": "P_S = 0.2\nP_I_S = 0.9\nP_I_N = 0.05\n\nP_I = P_I_S * P_S + P_I_N * (1 - P_S)\nP_S_I = P_I_S * P_S / P_I\n\n"
+                 "S = {('H', 'H'), ('H', 'T'), ('T', 'H'), ('T', 'T')}\nA = {('H', 'H'), ('H', 'T')}\nB = {('H', 'H'), ('T', 'H')}\n"
+                 "bagimsiz = len(A & B) / len(S) == (len(A) / len(S)) * (len(B) / len(S))\nprint(round(P_I, 3), round(P_S_I, 3), bagimsiz)\n",
+        "kontroller": [
+            ("np.isclose(u['P_I'], 0.22)", "`P_I` = 0.9·0.2 + 0.05·0.8 = 0.22"),
+            ("np.isclose(u['P_S_I'], 0.18 / 0.22)", "`P_S_I` = 0.18 / 0.22 ≈ 0.818"),
+            ("u.get('bagimsiz') is True", "`bagimsiz` True (iki atış bağımsız)"),
+        ],
+    },
+    {
+        "id": "sn-metrikler",
+        "bolum": "Sınıflandırma ve Kümeleme",
+        "baslik": "Karışıklık matrisi ve metrikler",
+        "soru": "`y_true` ve `y_pred` (1 = pozitif) verildi. Yalnızca NumPy ile:\n• `tp`, `tn`, `fp`, `fn` sayıları\n"
+                "• `accuracy`, `precision`, `recall`, `f1`",
+        "ipucu": "tp = np.sum((y_true == 1) & (y_pred == 1)) · precision = tp / (tp + fp) · f1 = 2 * p * r / (p + r)",
+        "baslangic": "import numpy as np\n\ny_true = np.array([1, 0, 1, 1, 0, 0, 1, 0, 1, 1])\ny_pred = np.array([1, 0, 0, 1, 0, 1, 1, 0, 1, 0])\n\n"
+                     "tp = \ntn = \nfp = \nfn = \n\naccuracy = \nprecision = \nrecall = \nf1 = \n",
+        "cozum": "import numpy as np\n\ny_true = np.array([1, 0, 1, 1, 0, 0, 1, 0, 1, 1])\ny_pred = np.array([1, 0, 0, 1, 0, 1, 1, 0, 1, 0])\n\n"
+                 "tp = np.sum((y_true == 1) & (y_pred == 1))\ntn = np.sum((y_true == 0) & (y_pred == 0))\n"
+                 "fp = np.sum((y_true == 0) & (y_pred == 1))\nfn = np.sum((y_true == 1) & (y_pred == 0))\n\n"
+                 "accuracy = (tp + tn) / len(y_true)\nprecision = tp / (tp + fp)\nrecall = tp / (tp + fn)\n"
+                 "f1 = 2 * precision * recall / (precision + recall)\nprint(tp, tn, fp, fn, accuracy, precision, recall, f1)\n",
+        "kontroller": [
+            ("[u.get(k) for k in ('tp', 'tn', 'fp', 'fn')] == [4, 3, 1, 2]", "tp = 4, tn = 3, fp = 1, fn = 2"),
+            ("np.isclose(u['accuracy'], 0.7)", "`accuracy` = 7/10"),
+            ("np.isclose(u['precision'], 0.8)", "`precision` = 4/5"),
+            ("np.isclose(u['recall'], 4 / 6)", "`recall` = 4/6"),
+            ("np.isclose(u['f1'], r['f1'])", "`f1` precision ve recall'un harmonik ortalaması"),
+        ],
+    },
 ]
 
 

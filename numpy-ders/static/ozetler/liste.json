@@ -79,6 +79,46 @@
    "no": 16,
    "baslik": "Ödev 1 – Kavrayış özeti",
    "dosya": "16-odev1.pdf"
+  },
+  "u-gorsel": {
+   "no": 17,
+   "baslik": "Veri Görselleştirme: İlkeler ve Mimari",
+   "dosya": "17-gorsel-ilkeler.pdf"
+  },
+  "u-grafik": {
+   "no": 18,
+   "baslik": "Grafik Türleri ve Uygulama",
+   "dosya": "18-grafik-turleri.pdf"
+  },
+  "u-pd2": {
+   "no": 19,
+   "baslik": "Pandas: Ek İçerik",
+   "dosya": "19-pandas-ek.pdf"
+  },
+  "u-la": {
+   "no": 20,
+   "baslik": "Lineer Cebir: Vektörler ve Matrisler",
+   "dosya": "20-lineer-cebir.pdf"
+  },
+  "u-ist": {
+   "no": 21,
+   "baslik": "İstatistik ve Olasılık",
+   "dosya": "21-istatistik.pdf"
+  },
+  "u-model": {
+   "no": 22,
+   "baslik": "SciPy ve Tahmine Dayalı Modelleme",
+   "dosya": "22-modelleme.pdf"
+  },
+  "u-ml": {
+   "no": 23,
+   "baslik": "Sınıflandırma ve Kümeleme",
+   "dosya": "23-siniflandirma.pdf"
+  },
+  "u-hw2": {
+   "no": 24,
+   "baslik": "Ödev 2 – Kavrayış özeti",
+   "dosya": "24-odev2.pdf"
   }
  },
  "birlesik": "tum-ozetler.pdf"

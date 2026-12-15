@@ -258,9 +258,12 @@ const dersUstaMi = (ders) => ders.ogeIdleri.length > 0 && ders.ogeIdleri.every((
 // her zaman açıktır ama öğrenme yolunda sırayı bekletmez (eklenmeleri mevcut ilerlemeyi kilitlemesin diye)
 const istegeBagli = (d) => d.tip !== "sinav" && (d.unite?.no !== undefined || !!d.unite?.istegeBagli || (d.tip === "ders" && !!d.ders.ekBilgi));
 const aktifDugumIndeksi = () => DUGUMLER.findIndex((d) => d.tip !== "sinav" && !durum.tamamlanan[d.id] && !istegeBagli(d));
+// Sonraya bırakılan bölümler: öğrenme yolunda sırayı bekletmez ve açık kalır, ama final sınavı için yine tamamlanmalı
+const ERTELENEN_UNITELER = new Set(["u-dosya", "u-sinif", "u-kalitim", "u-ozyineleme", "u-vt", "u-ortam", "u-np1", "u-np2"]);
+const ertelendi = (d) => d.tip !== "sinav" && ERTELENEN_UNITELER.has(d.unite?.id);
 // Öğrenme yolundaki kilit/aktif: "Sadece ara sınav konuları" açıkken kapsam dışı dersler ve bölümler sırayı bekletmez
 const yolGizli = (d) => sinavFiltresi() && ((d.tip === "ders" && dersSinavDisi(d.unite, d.ders)) || (d.tip === "tekrar" && kapsamBolum(d.unite) === "disi"));
-const yolAktifIndeksi = () => DUGUMLER.findIndex((d) => d.tip !== "sinav" && !durum.tamamlanan[d.id] && !yolGizli(d) && !istegeBagli(d));
+const yolAktifIndeksi = () => DUGUMLER.findIndex((d) => d.tip !== "sinav" && !durum.tamamlanan[d.id] && !yolGizli(d) && !istegeBagli(d) && !ertelendi(d));
 const sinavAcik = () => aktifDugumIndeksi() === -1 && zayifIdler().length === 0;
 function seri() {
   let n = 0;
@@ -653,7 +656,7 @@ function sagPanelCiz() {
   const bugunXp = durum.gunluk[yerelTarih()] || 0;
   const k = kalanSure();
   // Şu an çalışılan bölüm: öğrenme yolundaki aktif düğümün bölümü
-  const aktifUnite = DUGUMLER[aktifDugumIndeksi()]?.unite;
+  const aktifUnite = DUGUMLER[yolAktifIndeksi()]?.unite;
   const katsayi = hizKatsayisi() || 1;
   const uniteler = UNITELER.filter((u) => !(sinavFiltresi() && kapsamBolum(u) === "disi")).map((u) => {
     // İlerleme: tamamlanan dersler + bölüm tekrarı (bitince çubuk dolar)
@@ -732,7 +735,7 @@ const OGREN_ACIKLAMA = `
   </details>`;
 
 function yolCiz() {
-  const aktif = sinavFiltresi() ? yolAktifIndeksi() : aktifDugumIndeksi();
+  const aktif = yolAktifIndeksi();
   const k = kalanSure();
   let html = "";
   let sira = 0;
@@ -778,7 +781,7 @@ function yolCiz() {
 function dugumHtml(d, i, aktif, kayma) {
   const tamam = d.tip === "sinav" ? durum.sinavlar.some((s) => s.gecti) : !!durum.tamamlanan[d.id];
   const buAktif = d.tip === "sinav" ? aktif === -1 && !tamam : i === aktif;
-  const kilitli = d.tip === "sinav" ? aktif !== -1 : aktif !== -1 && i > aktif && !istegeBagli(d);
+  const kilitli = d.tip === "sinav" ? aktifDugumIndeksi() !== -1 : aktif !== -1 && i > aktif && !istegeBagli(d) && !ertelendi(d);
   const usta = d.tip === "ders" && tamam && dersUstaMi(d.ders);
   let ikon = "⭐";
   if (d.tip === "tekrar") ikon = "🏆";
@@ -2047,12 +2050,20 @@ async function terminalKodu(kod) {
   const sure = s.sure ?? (performance.now() - baslangic) / 1000;
   ekranaYaz(s.cikti, "t-cikti");
   ekranaYaz(s.stderr, "t-stderr");
+  (s.gorseller || []).forEach((png) => {
+    const img = document.createElement("img");
+    img.className = "t-grafik";
+    img.alt = "matplotlib grafiği";
+    img.src = "data:image/png;base64," + png;
+    img.addEventListener("load", () => { ekran.scrollTop = ekran.scrollHeight; });
+    ekran.appendChild(img);
+  });
   if (s.hata) {
     hatayiYaz(s);
     if (s.satir) editor.hataGoster(s.satir);
     tDurum(s.durduruldu ? "■ Durduruldu" : `✗ ${s.hata_tipi || "Hata"}`, "hata");
   } else {
-    tDurum(s.cikti || s.stderr ? "✓ Tamamlandı" : "✓ Tamamlandı (çıktı yok)", "tamam");
+    tDurum(s.cikti || s.stderr || s.gorseller?.length ? "✓ Tamamlandı" : "✓ Tamamlandı (çıktı yok)", "tamam");
   }
   $("#t-sure").textContent = `${sure < 0.01 ? "<0.01" : sure.toFixed(2)} sn`;
   $("#t-nokta").classList.remove("calisiyor");

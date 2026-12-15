@@ -67,9 +67,12 @@ class Terminal:
         self.durduruldu = False
 
     def _baslat(self):
+        # Süreç çökerse (ör. .venv'de numpy kurulu değilse) sebebini gösterebilmek için stderr dosyaya yazılır
+        self.hata_dosyasi = tempfile.TemporaryFile(mode="w+")
         self.surec = subprocess.Popen(
             [PYTHON, CALISTIRICI, "repl"],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, cwd=CALISMA,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.hata_dosyasi,
+            text=True, bufsize=1, cwd=CALISMA,
         )
 
     def _durdur(self):
@@ -77,6 +80,19 @@ class Terminal:
             self.surec.kill()
             self.surec.wait()
             self.surec = None
+            self.hata_dosyasi.close()
+
+    def _coktu_hatasi(self):
+        """Süreç kendiliğinden kapandıysa stderr'ine yazdıklarını kullanıcıya gösterilecek hataya çevirir."""
+        self.surec.wait()
+        self.hata_dosyasi.seek(0)
+        stderr = self.hata_dosyasi.read()[-4000:].strip()
+        ipucu = ""
+        if "ModuleNotFoundError" in stderr:
+            ipucu = (f"\n\nGerekli paketler bu Python'da kurulu değil. Sunucuyu durdurup numpy-ders klasöründe şunu çalıştır:\n"
+                     f"{PYTHON} -m pip install -r requirements.txt")
+        return {"cikti": "", "hata": f"Terminal başlatılamadı ({PYTHON}):\n{stderr or 'süreç beklenmedik şekilde kapandı'}{ipucu}",
+                "hata_tipi": "Terminal başlatılamadı"}
 
     def gonder(self, istek):
         with self.kilit:
@@ -92,7 +108,12 @@ class Terminal:
             finally:
                 self.calisiyor = False
             if not satir:
+                # Okunabilir olduğu halde satır gelmediyse çıktı kapanmış, yani süreç kendiliğinden bitmiş (çökmüş)
+                coktu = hazir and not self.durduruldu
+                hata = self._coktu_hatasi() if coktu else None
                 self._durdur()
+                if hata:
+                    return hata
                 if self.durduruldu:
                     return {"cikti": "", "hata": "Çalıştırma durduruldu. Terminal yeniden başlatıldı, değişkenler silindi.",
                             "hata_tipi": "KeyboardInterrupt", "durduruldu": True}

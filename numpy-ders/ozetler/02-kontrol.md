@@ -237,7 +237,7 @@ else t > 0:
     print('normal')
 ```
 ```cikti
-SyntaxError: invalid syntax
+SyntaxError: expected ':'
 ```
 
 - **`while`'da koşulu değiştirmeyi unutmak** → sonsuz döngü.
