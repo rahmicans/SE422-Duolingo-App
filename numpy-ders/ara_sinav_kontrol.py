@@ -11,8 +11,10 @@ tam puan, boş/yanlış cevaplar sıfır puan almalıdır.
 """
 
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import warnings
 from collections import Counter
 from pathlib import Path
@@ -130,6 +132,10 @@ process.stdout.write(JSON.stringify(sonuc));"""
 
 
 def main():
+    # Şablon kodları dosya yazabilir (ör. sinav.txt, n.txt): proje kökünü kirletmesin diye geçici klasörde çalış.
+    # Proje yolları KLASOR üzerinden mutlak.
+    gecici = tempfile.TemporaryDirectory(prefix="ara-kontrol-")
+    os.chdir(gecici.name)
     konular = kapsam_ici_dersler()
     tum = []
     sayac = Counter()

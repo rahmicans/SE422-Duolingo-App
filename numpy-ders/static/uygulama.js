@@ -169,49 +169,104 @@ const uniteNo = (u) => u.no ?? UNITELER.filter((x) => x.no === undefined).indexO
 const kartEtiketi = (a) => a.etiket || slaytYazisi(a.slayt);
 
 // ============================================================
-// Ara sınav kapsamı (tek kaynak: static/sinav-kapsam.json) — öncelik: slayt > ders > bölüm
+// Sınav kapsamları (ara sınav: static/sinav-kapsam.json, final: static/final-kapsam.json) — öncelik: slayt > ders > bölüm
+// Aynı fonksiyonlar bir kapsam nesnesiyle (KAPSAMLAR.ara / KAPSAMLAR.final) çalışır.
 // ============================================================
-let KAPSAM = null;
+let KAPSAM = null;        // ara sınav kapsam haritası (ara-sinav.js de doğrudan okur)
+let FINAL_KAPSAM = null;  // final kapsam haritası
+// HW1 dersleri final haritasında 1.2/1.4 başlığıyla yer alır (ayrı başlık yok). true (kullanıcı kararı): Final rozeti alır,
+// final filtresinde ve "Final kapsamı için kalan" süresinde sayılır. false yapılırsa yalnızca gösterimden düşer;
+// /api/final-sinav'a giden konular haritasında her durumda kalır. final_sinav_kontrol.py bu satırı okur (soru üreten her ders görünür olmalı).
+const FINAL_HW1_GORUNUR = true;
+const KAPSAMLAR = {
+  ara: { id: "ara", veri: () => KAPSAM, anahtar: "sadeceAraSinav", ad: "Ara sınav", filtreYazi: "Sadece ara sınav konuları", sinif: "" },
+  final: { id: "final", veri: () => FINAL_KAPSAM, anahtar: "sadeceFinal", ad: "Final", filtreYazi: "Sadece final konuları", sinif: " final",
+    gizliUnite: (u) => !FINAL_HW1_GORUNUR && u.id === "u-hw1" },
+};
 const ADIM_KONUM = new WeakMap(); // anlatım kartı → { u, d }
 UNITELER.forEach((u) => u.dersler.forEach((d) => d.adimlar.forEach((a) => ADIM_KONUM.set(a, { u, d }))));
-function kapsamDers(u, d) {
-  const ku = KAPSAM?.uniteler?.[u.id];
+// Haritadaki ham değer (soru üretimine giden konular haritası bunu kullanır)
+function kapsamHam(K, u, d) {
+  const ku = K.veri()?.uniteler?.[u.id];
   return ku ? (ku.dersler?.[d.id]?.kapsam || ku.kapsam) : null;
 }
-function kapsamSlayt(adim) {
+// Ders başlığı: ders girdisindeki baslik (ör. liste-grafik → M2), yoksa ünitenin başlığı
+function kapsamBaslik(K, u, d) {
+  const ku = K.veri()?.uniteler?.[u.id];
+  return ku ? (ku.dersler?.[d.id]?.baslik || ku.baslik) : null;
+}
+// Gösterim (rozet, filtre, kalan süre) için değer: gizli ünite kapsam dışı sayılır
+const kDers = (K, u, d) => (K.gizliUnite?.(u) && K.veri()?.uniteler?.[u.id] ? "disi" : kapsamHam(K, u, d));
+function kSlayt(K, adim) {
   const konum = ADIM_KONUM.get(adim);
   if (!konum) return null;
-  const ku = KAPSAM?.uniteler?.[konum.u.id];
-  const kd = ku?.dersler?.[konum.d.id];
+  if (K.gizliUnite?.(konum.u)) return kDers(K, konum.u, konum.d);
+  const kd = K.veri()?.uniteler?.[konum.u.id]?.dersler?.[konum.d.id];
   const n = adim.slayt?.[0];
-  return (n != null && kd?.slaytlar?.[n]?.kapsam) || kapsamDers(konum.u, konum.d);
+  return (n != null && kd?.slaytlar?.[n]?.kapsam) || kDers(K, konum.u, konum.d);
 }
-function kapsamNotu(u, d, adim) {
-  const ku = KAPSAM?.uniteler?.[u.id];
+function kNot(K, u, d, adim) {
+  const ku = K.veri()?.uniteler?.[u.id];
   const kd = d && ku?.dersler?.[d.id];
   return (adim && kd?.slaytlar?.[adim.slayt?.[0]]?.not) || kd?.not || ku?.not || "";
 }
 // Bölümün özeti: tamamı içinde → "ici", bir kısmı → "kismi", hiçbiri ama belirsiz var → "belirsiz", tamamı dışı → "disi"
-function kapsamBolum(u) {
-  const k = new Set(u.dersler.map((d) => kapsamDers(u, d)));
+function kBolum(K, u) {
+  const k = new Set(u.dersler.map((d) => kDers(K, u, d)));
   if (k.has(null)) return null;
   if (k.has("ici")) return k.size === 1 ? "ici" : "kismi";
   return k.has("belirsiz") ? "belirsiz" : "disi";
 }
-const sinavFiltresi = () => !!durum.sadeceAraSinav && !!KAPSAM;
-const dersSinavDisi = (u, d) => kapsamDers(u, d) === "disi";
-function kapsamRozet(k, not = "") {
-  if (k === "ici") return `<span class="kapsam-rozet" title="Ara sınav kapsamında">Ara sınav</span>`;
-  if (k === "kismi") return `<span class="kapsam-rozet" title="Bu bölümün bir kısmı ara sınav kapsamında">Ara sınav · kısmen</span>`;
-  if (k === "belirsiz") return `<span class="kapsam-rozet belirsiz" title="${kacis(not || "Ara sınav kapsamında olup olmadığı belirsiz")}">Ara sınav?</span>`;
+// Ara sınav için kısa adlar (ara-sinav.js ve eski çağrılar)
+const kapsamDers = (u, d) => kDers(KAPSAMLAR.ara, u, d);
+const kapsamSlayt = (adim) => kSlayt(KAPSAMLAR.ara, adim);
+const kapsamNotu = (u, d, adim) => kNot(KAPSAMLAR.ara, u, d, adim);
+const kapsamBolum = (u) => kBolum(KAPSAMLAR.ara, u);
+// Filtreler ayrı çalışır (durum.sadeceAraSinav / durum.sadeceFinal). İkisi birden açıksa BİRLEŞİM gösterilir:
+// bir ders/slayt, açık filtrelerden en az birinin kapsamındaysa görünür. Hiçbiri açık değilse soluk gösterim eskisi gibi ara sınava göre.
+const filtreAcik = (K) => !!durum[K.anahtar] && !!K.veri();
+const acikKapsamlar = () => Object.values(KAPSAMLAR).filter(filtreAcik);
+const sinavFiltresi = () => acikKapsamlar().length > 0;
+const etkinKapsamlar = () => { const a = acikKapsamlar(); return a.length ? a : [KAPSAMLAR.ara]; };
+const dersSinavDisi = (u, d) => etkinKapsamlar().every((K) => kDers(K, u, d) === "disi");
+const bolumSinavDisi = (u) => etkinKapsamlar().every((K) => kBolum(K, u) === "disi");
+const slaytSinavDisi = (adim) => etkinKapsamlar().every((K) => kSlayt(K, adim) === "disi");
+function kapsamRozet(k, not = "", K = KAPSAMLAR.ara, ek = "") {
+  const ad = K.ad, kucuk = ad.toLocaleLowerCase("tr-TR"), sinif = `kapsam-rozet${K.sinif}`;
+  if (k === "ici") return `<span class="${sinif}" title="${kacis(`${ad} kapsamında`)}">${ad}${ek}</span>`;
+  if (k === "kismi") return `<span class="${sinif}" title="Bu bölümün bir kısmı ${kucuk} kapsamında">${ad} · kısmen</span>`;
+  if (k === "belirsiz") return `<span class="${sinif} belirsiz" title="${kacis(not || `${ad} kapsamında olup olmadığı belirsiz`)}">${ad}?</span>`;
   return "";
 }
-const kartKapsamSinifi = (adim) => (kapsamSlayt(adim) === "disi" ? " kapsam-disi" : "");
+// Bölüm başlığı rozetleri: ara sınav (eskisi gibi) + yüklendiyse final
+const bolumRozetleri = (u) => kapsamRozet(kapsamBolum(u), kapsamNotu(u))
+  + (FINAL_KAPSAM ? kapsamRozet(kBolum(KAPSAMLAR.final, u), kNot(KAPSAMLAR.final, u), KAPSAMLAR.final) : "");
+// Ders başlığı final rozeti: hangi final başlığına sayıldığını da gösterir (ör. "Final · M2")
+function dersFinalRozet(u, d) {
+  if (!FINAL_KAPSAM) return "";
+  const K = KAPSAMLAR.final, k = kDers(K, u, d);
+  return kapsamRozet(k, kNot(K, u, d), K, k === "ici" ? ` · ${kacis(kapsamBaslik(K, u, d))}` : "");
+}
+const kartKapsamSinifi = (adim) => (slaytSinavDisi(adim) ? " kapsam-disi" : "");
 const kartKapsamRozet = (adim) => {
-  const k = kapsamSlayt(adim);
   const konum = ADIM_KONUM.get(adim);
-  return k === "ici" || k === "belirsiz" ? kapsamRozet(k, konum ? kapsamNotu(konum.u, konum.d, adim) : "") : "";
+  return [KAPSAMLAR.ara, KAPSAMLAR.final].map((K) => {
+    const k = K.veri() ? kSlayt(K, adim) : null;
+    return k === "ici" || k === "belirsiz" ? kapsamRozet(k, konum ? kNot(K, konum.u, konum.d, adim) : "", K) : "";
+  }).join("");
 };
+// Kapsam içi (gösterimde "ici") dersler için kalan süre, kişisel hız katsayısıyla
+function kapsamKalanDk(K) {
+  const katsayi = hizKatsayisi() || 1;
+  return DERSLER.filter(({ ders, unite }) => kDers(K, unite, ders) === "ici" && !durum.tamamlanan[ders.id])
+    .reduce((t, { ders }) => t + SURE.ders(ders) * katsayi, 0);
+}
+// Soru üretimine giden konular haritası {ders id: başlık}: yalnızca ham kapsamı "ici" olanlar (belirsiz, ör. SQL, girmez)
+function kapsamKonulari(K) {
+  const o = {};
+  DERSLER.forEach(({ ders, unite }) => { if (kapsamHam(K, unite, ders) === "ici") o[ders.id] = kapsamBaslik(K, unite, ders); });
+  return o;
+}
 
 // Not bağlamı: her anlatım kartı bir bölüm + slayta bağlanır (static/notlar.js kullanır)
 const ADIM_BAGLAM = new WeakMap();
@@ -262,7 +317,7 @@ const aktifDugumIndeksi = () => DUGUMLER.findIndex((d) => d.tip !== "sinav" && !
 const ERTELENEN_UNITELER = new Set(["u-dosya", "u-sinif", "u-kalitim", "u-ozyineleme", "u-vt", "u-ortam", "u-np1", "u-np2", "u-pd"]);
 const ertelendi = (d) => d.tip !== "sinav" && ERTELENEN_UNITELER.has(d.unite?.id);
 // Öğrenme yolundaki kilit/aktif: "Sadece ara sınav konuları" açıkken kapsam dışı dersler ve bölümler sırayı bekletmez
-const yolGizli = (d) => sinavFiltresi() && ((d.tip === "ders" && dersSinavDisi(d.unite, d.ders)) || (d.tip === "tekrar" && kapsamBolum(d.unite) === "disi"));
+const yolGizli = (d) => sinavFiltresi() && ((d.tip === "ders" && dersSinavDisi(d.unite, d.ders)) || (d.tip === "tekrar" && bolumSinavDisi(d.unite)));
 const yolAktifIndeksi = () => DUGUMLER.findIndex((d) => d.tip !== "sinav" && !durum.tamamlanan[d.id] && !yolGizli(d) && !istegeBagli(d) && !ertelendi(d));
 const sinavAcik = () => aktifDugumIndeksi() === -1 && zayifIdler().length === 0;
 function seri() {
@@ -461,10 +516,10 @@ function baremCiz() {
         <tbody>${dersSatirlari}</tbody></table></details>`;
   }).join("");
 
-  const TUR = { ders: "Ders", tekrar: "Bölüm tekrarı", pekistir: "Pekiştirme", sinav: "Sınav", arasinav: MOD_ADI };
+  const TUR = { ders: "Ders", tekrar: "Bölüm tekrarı", pekistir: "Pekiştirme", sinav: GENEL_SINAV_ADI, arasinav: MOD_ADI, finalsinav: FINAL_MOD_ADI };
   const gecmis = durum.oturumlar.slice(-10).reverse().map((o) => {
     const yuzde = o.n ? Math.round((100 * o.d) / o.n) : 100;
-    return `<div class="liste-satir"><div class="ad">${TUR[o.tur] || o.tur}${o.b && o.tur !== "arasinav" ? ` · ${kacis(o.b)}` : ""}
+    return `<div class="liste-satir"><div class="ad">${TUR[o.tur] || o.tur}${o.b && !["arasinav", "finalsinav"].includes(o.tur) ? ` · ${kacis(o.b)}` : ""}
       <small>${new Date(o.t).toLocaleString("tr-TR")}</small></div>
       <span class="sayi">${o.d}/${o.n}</span>${durumRozeti(puanDurumu(yuzde))}</div>`;
   }).join("");
@@ -550,10 +605,14 @@ addEventListener("pagehide", () => KAYIT.hemenGonder(durum));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") KAYIT.hemenGonder(durum); });
 
 function sinavFiltresiHtml() {
-  if (!KAPSAM) return "";
-  const acik = !!durum.sadeceAraSinav;
-  return `<div class="filtre-satir"><button class="filtre-btn ${acik ? "acik" : ""}" data-sinav-filtre aria-pressed="${acik}">
-    <span class="kutu-isaret">${acik ? "✓" : ""}</span>Sadece ara sınav konuları</button></div>`;
+  const dugme = (K) => {
+    if (!K.veri()) return "";
+    const acik = !!durum[K.anahtar];
+    return `<button class="filtre-btn ${acik ? "acik" : ""}" data-sinav-filtre="${K.id}" aria-pressed="${acik}">
+    <span class="kutu-isaret">${acik ? "✓" : ""}</span>${K.filtreYazi}</button>`;
+  };
+  const html = dugme(KAPSAMLAR.ara) + dugme(KAPSAMLAR.final);
+  return html ? `<div class="filtre-satir">${html}</div>` : "";
 }
 
 function dikkatBandi() {
@@ -604,8 +663,12 @@ document.addEventListener("mousemove", (e) => {
 // Sayfa iskeleti: menü, sağ panel
 // ============================================================
 // Ara sınav denemesi modunun görünen adı (id/route/anahtarlar "arasinav" olarak kalır)
-const MOD_ADI = "Gökçen Tombul Sınav";
-let sayfa = ["ogren", "pekistir", "barem", "notlar", "claude", "arasinav", "sinav", "ilerleme-yardim"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "ogren";
+const MOD_ADI = "Ara sınav denemesi";
+// sinav.py'nin genel sınavının görünen adı (id "final", route "sinav", kayıt anahtarları "sinav*" olarak kalır)
+const GENEL_SINAV_ADI = "Genel tekrar sınavı";
+// Final denemesi (Module 1–4 + HW2): route/id/anahtarlar "finalsinav" (genel sınavın dahili "final" id'siyle çakışmasın)
+const FINAL_MOD_ADI = "Final sınavı";
+let sayfa = ["ogren", "pekistir", "barem", "notlar", "claude", "arasinav", "finalsinav", "sinav", "ilerleme-yardim"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "ogren";
 let acikDugum = null;
 
 function menuCiz() {
@@ -617,7 +680,8 @@ function menuCiz() {
     { id: "notlar", ikon: "📖", yazi: "Notlar" },
     { id: "claude", ikon: "✳️", yazi: "Claude'un notları" },
     { id: "arasinav", ikon: "⏱️", yazi: MOD_ADI },
-    { id: "sinav", ikon: "🏆", yazi: "Sınav" },
+    { id: "finalsinav", ikon: "🎓", yazi: FINAL_MOD_ADI },
+    { id: "sinav", ikon: "🏆", yazi: GENEL_SINAV_ADI },
     { id: "terminal", ikon: "💻", yazi: "Terminal" },
     { id: "ilerleme-yardim", ikon: "🛟", yazi: "İlerleme nasıl korunur" },
   ];
@@ -639,11 +703,7 @@ function istatistikHtml() {
 }
 
 // Ara sınav kapsamı (yalnızca kapsam içi dersler) için kalan süre, kişisel hız katsayısıyla
-function araSinavKalanDk() {
-  const katsayi = hizKatsayisi() || 1;
-  return DERSLER.filter(({ ders, unite }) => kapsamDers(unite, ders) === "ici" && !durum.tamamlanan[ders.id])
-    .reduce((t, { ders }) => t + SURE.ders(ders) * katsayi, 0);
-}
+const araSinavKalanDk = () => kapsamKalanDk(KAPSAMLAR.ara);
 // Sağ paneldeki bölüm satırında küçük kapsam işareti (dolu: kapsam içi, yarım: kısmen, boş: belirsiz)
 function kapsamNokta(u) {
   const k = KAPSAM ? kapsamBolum(u) : null;
@@ -658,7 +718,7 @@ function sagPanelCiz() {
   // Şu an çalışılan bölüm: öğrenme yolundaki aktif düğümün bölümü
   const aktifUnite = DUGUMLER[yolAktifIndeksi()]?.unite;
   const katsayi = hizKatsayisi() || 1;
-  const uniteler = UNITELER.filter((u) => !(sinavFiltresi() && kapsamBolum(u) === "disi")).map((u) => {
+  const uniteler = UNITELER.filter((u) => !(sinavFiltresi() && bolumSinavDisi(u))).map((u) => {
     // İlerleme: tamamlanan dersler + bölüm tekrarı (bitince çubuk dolar)
     const biten = u.dersler.filter((d) => durum.tamamlanan[d.id]).length + (durum.tamamlanan[`${u.id}-tekrar`] ? 1 : 0);
     const oran = biten / (u.dersler.length + 1);
@@ -681,22 +741,24 @@ function sagPanelCiz() {
         <span class="sure-ipucu tahmini-ipucu" tabindex="0" role="button" data-sure-ipucu>(tahmini)<span class="ipucu-balon" role="tooltip">${sureIpucuMetni()}</span></span></h3>
       <div class="kalan-sure"><p>${k.toplam < 0.5 ? "<span>🎉 Platformu bitirdin</span>"
         : `<span>Toplam kalan</span><b>${SURE.yazi(k.toplam)}</b>`}</p>
-        ${KAPSAM ? `<p class="kalan-ara"><span>Ara sınav kapsamı için kalan</span><b>${SURE.yazi(araSinavKalanDk())}</b></p>` : ""}</div>
+        ${KAPSAM ? `<p class="kalan-ara"><span>Ara sınav kapsamı için kalan</span><b>${SURE.yazi(araSinavKalanDk())}</b></p>` : ""}
+        ${FINAL_KAPSAM ? `<p class="kalan-ara"><span>Final kapsamı için kalan</span><b>${SURE.yazi(kapsamKalanDk(KAPSAMLAR.final))}</b></p>` : ""}</div>
       <div class="ilerleme-liste">${uniteler}</div></div>
     <div class="kart"><h3>SE 422 · Introduction to Data Science</h3>
       <p>${UNITELER.length} slayt destesi · ${UNITELER.reduce((t, u) => t + u.slaytSayisi, 0)} slayt</p>
-      <p>${DERSLER.length} ders · ${Object.keys(OGELER).length} soru · ${Object.keys(OGELER).filter((id) => OGELER[id].adim.tip === "kod").length} kod alıştırması + final sınavı</p>
+      <p>${DERSLER.length} ders · ${Object.keys(OGELER).length} soru · ${Object.keys(OGELER).filter((id) => OGELER[id].adim.tip === "kod").length} kod alıştırması + ${GENEL_SINAV_ADI.toLocaleLowerCase("tr-TR")}</p>
       <button class="dbtn beyaz genis" data-git="terminal">💻 Terminali aç</button></div>`;
   $("#mobil-ust").innerHTML = `${istatistikHtml()}<button class="dbtn beyaz kucuk" data-tema title="Tema: ${TEMALAR[durum.tema].ad}">${TEMALAR[durum.tema].ikon}</button><button class="dbtn beyaz kucuk" data-git="terminal">&gt;_</button>`;
 }
 
 function yenile() {
-  if (sayfa !== "arasinav") document.title = "SE 422 Python";
+  if (!["arasinav", "finalsinav"].includes(sayfa)) document.title = "SE 422 Python";
   if (!["arasinav", "ogren"].includes(sayfa) && typeof asGeriSayimDurdur === "function") asGeriSayimDurdur();
   menuCiz();
   sagPanelCiz();
   ({ ogren: yolCiz, pekistir: pekistirCiz, barem: baremCiz, notlar: notlarCiz, claude: claudeCiz, sinav: sinavSayfasiCiz,
     arasinav: () => (typeof araSinavSayfasiCiz === "function" ? araSinavSayfasiCiz() : null),
+    finalsinav: () => (typeof finalSinavSayfasiCiz === "function" ? finalSinavSayfasiCiz() : null),
     "ilerleme-yardim": () => (typeof yardimCiz === "function" ? yardimCiz() : null) })[sayfa]();
 }
 
@@ -714,7 +776,7 @@ function git(hedef) {
 // ============================================================
 const KAYMA = [0, -56, -84, -56, 0, 56, 84, 56];
 
-// Öğren sayfası: "Bu ekran nasıl çalışır?" kutusu (geri sayım ve kutu stilleri Gökçen Tombul Sınav ile ortak)
+// Öğren sayfası: "Bu ekran nasıl çalışır?" kutusu (geri sayım ve kutu stilleri Ara sınav denemesi ile ortak)
 const OGREN_ACIKLAMA = `
   <details class="kart as-aciklama" id="og-aciklama">
     <summary>Bu ekran nasıl çalışır?</summary>
@@ -740,11 +802,11 @@ function yolCiz() {
   let html = "";
   let sira = 0;
   UNITELER.forEach((u) => {
-    if (sinavFiltresi() && kapsamBolum(u) === "disi") return;
+    if (sinavFiltresi() && bolumSinavDisi(u)) return;
     const bitti = k.bolumler[u.id] < 0.5;
     html += `<section id="bolum-${u.id}" style="${renkStil(u.renk)}">
       <div class="unite-baslik">
-        <div><div class="ust-yazi">Bölüm ${uniteNo(u)} · ${u.slaytSayisi ? `${u.slaytSayisi} slayt` : "slayt dışı"} ${bitti ? `<span class="sure-ipucu">✓ tamamlandı</span>` : sureEtiketiHtml(u)} ${kapsamRozet(kapsamBolum(u), kapsamNotu(u))}</div>
+        <div><div class="ust-yazi">Bölüm ${uniteNo(u)} · ${u.slaytSayisi ? `${u.slaytSayisi} slayt` : "slayt dışı"} ${bitti ? `<span class="sure-ipucu">✓ tamamlandı</span>` : sureEtiketiHtml(u)} ${bolumRozetleri(u)}</div>
           <h2>${kacis(u.baslik)}</h2><div class="alt-yazi">${kacis(u.altBaslik)}</div>
           ${u.uyari ? `<div class="unite-uyari">⚠️ ${kacis(u.uyari)}</div>` : ""}
           ${OZETLER[u.id] ? `<button class="claude-baglanti" data-claude="${u.id}">Bu bölümün Claude özeti →</button>` : ""}</div>
@@ -789,7 +851,7 @@ function dugumHtml(d, i, aktif, kayma) {
   if (kilitli) ikon = d.tip === "ders" ? "🔒" : ikon;
   else if (usta) ikon = "👑";
   else if (tamam && d.tip === "ders") ikon = "✓";
-  const etiket = d.tip === "ders" ? d.ders.baslik : d.tip === "tekrar" ? "Bölüm tekrarı" : "Final sınavı";
+  const etiket = d.tip === "ders" ? d.ders.baslik : d.tip === "tekrar" ? "Bölüm tekrarı" : GENEL_SINAV_ADI;
   const sinif = ["dugum", kilitli ? "kilitli" : "", usta ? "usta" : "", buAktif ? "aktif" : "", d.tip !== "ders" ? "buyuk" : ""].join(" ");
   // Açılır kart, kaydırılmış düğüm kabının dışında ve sayfa akışında durur; alttaki düğümleri aşağı iter, üstlerine binmez
   return `<div class="dugum-kap${d.tip === "ders" && dersSinavDisi(d.unite, d.ders) ? " kapsam-disi" : ""}" style="transform:translateX(${kayma}px)">
@@ -803,12 +865,12 @@ function dugumHtml(d, i, aktif, kayma) {
 function acilirHtml(d, tamam, kilitli) {
   if (kilitli) {
     const mesaj = d.tip === "sinav" ? "Tüm dersleri ve bölüm tekrarlarını tamamlayınca açılır." : "Önce yukarıdaki dersleri tamamla.";
-    return `<div class="acilir kilitli-acilir"><h3>${d.tip === "ders" ? kacis(d.ders.baslik) : d.tip === "tekrar" ? "Bölüm tekrarı" : "Final sınavı"}</h3><p>${mesaj}</p>
+    return `<div class="acilir kilitli-acilir"><h3>${d.tip === "ders" ? kacis(d.ders.baslik) : d.tip === "tekrar" ? "Bölüm tekrarı" : GENEL_SINAV_ADI}</h3><p>${mesaj}</p>
       <button class="dbtn gri" disabled>Kilitli</button></div>`;
   }
   if (d.tip === "ders") {
     const yuzde = Math.round(ustalik(d.ders) * 100);
-    return `<div class="acilir"><h3>${kacis(d.ders.baslik)}</h3>
+    return `<div class="acilir"><h3>${kacis(d.ders.baslik)} ${dersFinalRozet(d.unite, d.ders)}</h3>
       <p>Ders ${d.sira}/${d.unite.dersler.length} · ${slaytYazisi(d.ders.slayt)}</p>
       ${tamam ? `<div class="cubuk"><div style="width:${yuzde}%"></div></div><p>Ustalık: %${yuzde}${yuzde === 100 ? " 👑" : ""}${konuPuani(d.id) !== null ? ` · Başarı %${konuPuani(d.id)} (${DURUMLAR[konuDurumu(d.id)].ad})` : ""}</p>` : ""}
       <button class="dbtn" data-basla="${d.id}">${tamam ? "Tekrar et +5 XP" : "Başla +10 XP"}</button></div>`;
@@ -817,7 +879,7 @@ function acilirHtml(d, tamam, kilitli) {
     return `<div class="acilir"><h3>Bölüm tekrarı</h3><p>"${kacis(d.unite.baslik)}" bölümündeki derslerden karışık sorular. Zayıf olduğun sorular önce gelir.</p>
       <button class="dbtn" data-tekrar="${d.unite.id}">${tamam ? "Tekrar et +10 XP" : "Başla +10 XP"}</button></div>`;
   }
-  return `<div class="acilir"><h3>Final sınavı</h3><p>Tüm bölümlerden karışık, her seferinde yeni 25 soru.</p>
+  return `<div class="acilir"><h3>${GENEL_SINAV_ADI}</h3><p>Tüm bölümlerden karışık, her seferinde yeni 25 soru.</p>
     <button class="dbtn" data-git="sinav">Sınava git</button></div>`;
 }
 
@@ -844,7 +906,7 @@ function pekistirCiz() {
       ${!tamamlanan.length
         ? `<h3>Henüz pekiştirilecek bir şey yok</h3><p>Önce Öğren sekmesinden ilk dersini tamamla.</p>`
         : zayif
-          ? `<h3>💪 ${zayif} zayıf soru var</h3><p>Final sınavı, zayıf sorun kalmayınca açılır. Hadi bunları sağlamlaştıralım!</p>
+          ? `<h3>💪 ${zayif} zayıf soru var</h3><p>${GENEL_SINAV_ADI}, zayıf sorun kalmayınca açılır. Hadi bunları sağlamlaştıralım!</p>
              <button class="dbtn yesil genis" data-pekistir>Pekiştirmeye başla</button>`
           : `<h3>🎉 Zayıf sorun yok!</h3><p>Ustalık seviyeni artırmak için yine de alıştırma yapabilirsin.</p>
              <button class="dbtn yesil genis" data-pekistir>Alıştırma yap</button>`}
@@ -876,13 +938,13 @@ function notlarGorunumSecici(g) {
 function notlarCiz() {
   if (notlarCiz.hedef && typeof notAgaciDurum === "function") notAgaciDurum({ gorunum: "anlatim" });
   if (typeof notAgaciCiz === "function" && notAgaciDurum().gorunum !== "anlatim") { notAgaciCiz(); return; }
-  const html = UNITELER.filter((u) => !(sinavFiltresi() && kapsamBolum(u) === "disi")).map((u) => `
+  const html = UNITELER.filter((u) => !(sinavFiltresi() && bolumSinavDisi(u))).map((u) => `
     <section class="not-unite" id="not-${u.id}" style="${renkStil(u.renk)}">
-      <h2><span class="renk"></span>Bölüm ${uniteNo(u)}: ${kacis(u.baslik)} ${kapsamRozet(kapsamBolum(u), kapsamNotu(u))}</h2><p class="sayfa-aciklama">${kacis(u.kaynak)} · ${u.slaytSayisi} slayt · ${kacis(u.altBaslik)}</p>
+      <h2><span class="renk"></span>Bölüm ${uniteNo(u)}: ${kacis(u.baslik)} ${bolumRozetleri(u)}</h2><p class="sayfa-aciklama">${kacis(u.kaynak)} · ${u.slaytSayisi} slayt · ${kacis(u.altBaslik)}</p>
       ${u.uyari ? `<p class="unite-uyari koyu">⚠️ ${kacis(u.uyari)}</p>` : ""}
       <div class="btn-satir not-unite-btn">${uniteBelgeBtnlari(u, true)}</div>
-      ${u.dersler.filter((d) => !(sinavFiltresi() && dersSinavDisi(u, d))).map((d) => `<div class="not-ders"><h3>${kacis(d.baslik)}</h3>
-        ${d.adimlar.filter((a) => a.tip === "ogren" && !(sinavFiltresi() && kapsamSlayt(a) === "disi")).map((a) => `<div class="kart not-kart${kartKapsamSinifi(a)}">${anlatimHtml(a, u.renk)}</div>`).join("")}
+      ${u.dersler.filter((d) => !(sinavFiltresi() && dersSinavDisi(u, d))).map((d) => `<div class="not-ders"><h3>${kacis(d.baslik)} ${dersFinalRozet(u, d)}</h3>
+        ${d.adimlar.filter((a) => a.tip === "ogren" && !(sinavFiltresi() && slaytSinavDisi(a))).map((a) => `<div class="kart not-kart${kartKapsamSinifi(a)}">${anlatimHtml(a, u.renk)}</div>`).join("")}
       </div>`).join("")}
     </section>`).join("");
   $("#sayfa").innerHTML = `<div class="sayfa">${notlarGorunumSecici("anlatim")}${sinavFiltresiHtml()}<h1 class="sayfa-baslik">Ders notları</h1>
@@ -941,7 +1003,7 @@ function sinavSayfasiCiz() {
     <span style="font-weight:800;color:var(--${s.gecti ? "yesil" : "kirmizi"})">%${Math.round((s.puan / s.toplam) * 100)}</span></div>`).join("");
   $("#sayfa").innerHTML = `<div class="sayfa">
     <div class="kahraman">${maskot(acik ? "mutlu" : "normal", 120)}
-      <div><h1 class="sayfa-baslik">Final sınavı 🎓</h1>
+      <div><h1 class="sayfa-baslik">${GENEL_SINAV_ADI} 🏆</h1>
       <p class="sayfa-aciklama">${UNITELER.length} slayt destesinin hepsinden karışık 25 soru. Sorular her seferinde gerçek Python/NumPy/pandas ile <b>yeniden üretilir</b>, daha önce gördüklerin tekrar gelmez. Sınav sırasında doğru/yanlış gösterilmez. Geçmek için <b>%80</b> gerekir.</p></div></div>
     <div class="kart" style="margin-bottom:20px"><h3>Sınava girme koşulları</h3>
       <div class="kosul ${biten === toplam ? "tamam" : ""}"><span class="i">${biten === toplam ? "✓" : ""}</span>Tüm dersler ve bölüm tekrarları bitti (${biten}/${toplam})</div>
@@ -2208,7 +2270,10 @@ document.addEventListener("click", (e) => {
   $$(".sure-ipucu.acik").forEach((x) => x.classList.remove("acik"));
   if (el("[data-ilerleme-disa]")) { ilerlemeDisaAktar(); return; }
   if (el("[data-ilerleme-ice]")) { $("#ilerleme-dosya")?.click(); return; }
-  if (el("[data-sinav-filtre]")) { durum.sadeceAraSinav = !durum.sadeceAraSinav; kaydet(); yenile(); return; }
+  if (el("[data-sinav-filtre]")) {
+    const K = KAPSAMLAR[el("[data-sinav-filtre]").dataset.sinavFiltre] || KAPSAMLAR.ara;
+    durum[K.anahtar] = !durum[K.anahtar]; kaydet(); yenile(); return;
+  }
   if (el("[data-unite-git]")) {
     const id = el("[data-unite-git]").dataset.uniteGit;
     yolCiz.kaydirildi = true; // aktif düğüme otomatik kaydırma, seçilen bölümün önüne geçmesin
@@ -2280,6 +2345,11 @@ fetch("/static/sinav-kapsam.json")
   .then((r) => (r.ok ? r.json() : null))
   .then((j) => { if (j) { KAPSAM = j; if (!oturum) yenile(); } })
   .catch(() => { /* kapsam dosyası yoksa rozet gösterilmez */ });
+// Final kapsam haritası (Final rozeti, final filtresi, kalan süre, Final sınavı sekmesi)
+fetch("/static/final-kapsam.json")
+  .then((r) => (r.ok ? r.json() : null))
+  .then((j) => { if (j) { FINAL_KAPSAM = j; if (!oturum) yenile(); } })
+  .catch(() => { /* final kapsam dosyası yoksa Final rozeti gösterilmez */ });
 // Claude'un özetleri listesi (bölüm başlıklarındaki "Bu bölümün Claude özeti →" bağlantısı ve sekme için)
 api("/api/ozetler")
   .then((j) => {

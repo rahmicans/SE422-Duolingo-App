@@ -866,6 +866,16 @@ body.surukleniyor-yatay .ders-ekran, body.surukleniyor-yatay .uygulama, body.sur
 .unite-baslik .kapsam-rozet { background: rgba(255,255,255,.95); color: var(--ug); border-color: transparent; }
 .unite-baslik .kapsam-rozet.belirsiz { background: transparent; color: #fff; border: 1px dashed rgba(255,255,255,.8); }
 .anlatim-ust .kapsam-rozet { margin: 0 auto 0 8px; }
+.anlatim-ust .kapsam-rozet:has(+ .kapsam-rozet) { margin-right: 0; }
+.anlatim-ust .kapsam-rozet + .kapsam-rozet { margin-left: 4px; }
+/* Final rozeti: ara sınav rozetiyle aynı biçim, mor tonda */
+.kapsam-rozet.final { background: transparent; color: var(--mor-g, var(--mor)); border-color: var(--mor); }
+.kapsam-rozet.final.belirsiz { border-style: dashed; color: var(--soluk); border-color: var(--kenar); }
+.unite-baslik .kapsam-rozet.final { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.8); }
+.filtre-satir { gap: 8px; flex-wrap: wrap; }
+/* Final denemesi: gezginde bölüm grupları (ana / Homework 2) ve HW2 bölüm başlığı */
+.deneme-gezgin .as-gezgin-grup { grid-column: 1 / -1; font-size: 11px; font-weight: 800; color: var(--soluk); text-transform: uppercase; letter-spacing: .3px; margin-top: 6px; }
+.as-bolum-baslik { font-weight: 800; color: var(--mor-g, var(--mor)); margin: 0 0 6px; }
 .kapsam-disi { opacity: .55; }
 .kapsam-disi:hover, .kapsam-disi:focus-within { opacity: .85; }
 .kapsam-nokta { flex: none; width: 8px; height: 8px; border-radius: 50%; align-self: center; border: 2px solid transparent; }
@@ -962,7 +972,7 @@ body.surukleniyor-yatay .ders-ekran, body.surukleniyor-yatay .uygulama, body.sur
 .hw-bag { font-size: 14px; color: var(--soluk); font-weight: 700; }
 .hw-bag .metin-btn { text-transform: none; letter-spacing: 0; font-size: 14px; }
 
-/* Gökçen Tombul Sınav: geri sayım ve açıklama kutusu */
+/* Ara sınav denemesi: geri sayım ve açıklama kutusu */
 .as-gs { --gs-renk: var(--baslik); --gs-zemin: var(--kutu); --gs-kenar: var(--kenar); margin-bottom: 16px; }
 .as-gs[data-evre="turuncu"] { --gs-renk: var(--turuncu-g); --gs-kenar: var(--turuncu); }
 .as-gs[data-evre="kirmizi"] { --gs-renk: var(--kirmizi-g); --gs-zemin: var(--kirmizi-acik); --gs-kenar: var(--kirmizi); }

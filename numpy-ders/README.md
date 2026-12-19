@@ -31,7 +31,7 @@ her ders bir slayt aralığına karşılık gelir.
 | 23 | Sınıflandırma ve Kümeleme | Classification / Clustering |
 | 24 | Ödev 2 – Kavramlar (isteğe bağlı) | Homework 2 (`content/odev2.md`) |
 
-Bölüm 17–24 Module 2 konularıdır (ara sınav kapsamı dışında). Terminal, Matplotlib/Seaborn grafiklerini çıktının altında resim olarak gösterir.
+Bölüm 17–24 ara sınav kapsamı dışındadır. Final başlıkları: Bölüm 19 → 1.5 (Pandas), 17–18 → M2, 20–21 → M3, 22–23 → M4, 24 → HW2. Terminal, Matplotlib/Seaborn grafiklerini çıktının altında resim olarak gösterir.
 
 - 126 ders, 960 soru (çoktan seçmeli, doğru/yanlış, boşluk doldurma, sıralama, eşleştirme, çıktı yazma),
   45 otomatik kontrol edilen kod alıştırması
@@ -63,6 +63,25 @@ Bölüm 17–24 Module 2 konularıdır (ara sınav kapsamı dışında). Termina
   işaretle ve sonra dön, soru gezgini, süre bitince otomatik teslim; sonuçta tip ve konu bazında başarı, soru başına süre.
 - Sorular `ara_sinav.py` ile üretilir; `.venv/bin/python ara_sinav_kontrol.py` her şablonun referans cevabını gerçek çalıştırmayla doğrular.
   Homework 1 gelince `content/README.md`'deki biçimle `content/odev1.sorular.json` eklenir; sorular havuza otomatik katılır.
+
+## Final sınavı (Module 1–4)
+
+- **Kapsam haritası:** `static/final-kapsam.json` (tek kaynak) → `python3 kapsam_raporu.py` ile `FINAL_KAPSAM.md` üretilir (elle yazılmaz).
+- **Başlıklar ve varsayılan ağırlıklar:** 1.1 %2 · 1.2 %8 · 1.3 %2 · 1.4 %8 · 1.5 Pandas %25 · M2 Data Visualization %18 ·
+  M3 Linear Algebra & Statistics %18 · M4 Predictive Modeling %19. Homework 1 ayrı başlık değildir; kavramları 1.2/1.4 altında sorulur.
+  SQL (Bölüm 11) kapsamı "belirsiz" kalır, soru üretilmez.
+- **Homework 2 ayrı bölüm:** 12 soru, Task A/B/C = 5/4/3; puanı 40/35/25 ağırlıkla 100 üzerinden, genel puandan ayrı hesaplanır.
+- **Final sınavı** (menü, "Ara sınav denemesi"nin altında): varsayılan 30 ana soru + 12 HW2 sorusu, 80 dk (ayarlanabilir);
+  ağırlıklar ayar ekranında değiştirilebilir. HW2 gezginde ayrı grup olarak görünür, süre tektir. Sonuçta genel puan, ayrı HW2 puanı
+  (görev bazında), tip/konu bazında başarı ve soru başına süre görünür. Sonuçlar ilerleme kaydına girer (şema v3, `finalSinavlar`).
+- **Arayüz:** bölüm/ders başlıklarında ve slaytlarda "Final" rozeti; "Sadece final konuları" filtresi (Öğren, Notlar, zayıf konu önerileri;
+  ara sınav filtresiyle birlikte açılırsa iki kapsamın birleşimi gösterilir); sağ panelde "Final kapsamı için kalan" süre.
+- **Dosyalar:** `final_sinav.py` (/api/final-sinav), `final_sablon_pandas.py`, `final_sablon_gorsel.py`, `final_sablon_m34.py`,
+  `final_sablon_hw2.py`, `static/final-sinav.js` (deneme motoru `static/ara-sinav.js` ile ortak).
+- **Doğrulama:** `.venv/bin/python final_sinav_kontrol.py` (tam kontrol; `--hizli` ile kısa duman kontrolü). Soru üreten her dersin
+  arayüzde final kapsamında görünmesini de denetler.
+- **Tarayıcıda uçtan uca test (isteğe bağlı):** Playwright `requirements.txt`'de yoktur; ayrı bir ortama kur: `python3 -m venv /tmp/e2e-venv && /tmp/e2e-venv/bin/pip install playwright && /tmp/e2e-venv/bin/playwright install chromium`, sonra `/tmp/e2e-venv/bin/python e2e_final.py` (kendi sunucusunu geçici veri klasörü ve boş tarayıcı profiliyle açar; gerçek ilerlemeye dokunmaz).
+- **Yeniden adlandırma:** 25 soruluk eski "Final sınavı" (sinav.py) artık **Genel tekrar sınavı** adıyla görünür; id/route/kayıt anahtarları aynıdır.
 
 ## Kurulum (bir kez)
 

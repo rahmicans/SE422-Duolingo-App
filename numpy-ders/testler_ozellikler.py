@@ -457,13 +457,13 @@ def ilerleme_testleri():
         return
     s = json.loads(r.stdout)
     v, d, q = s["g1"], s["ders"], s["sorular"]
-    kontrol(v["schemaVersion"] == 2 and s["g1degisti"], "Göç: v1 kaydı v2'ye yükseltilmeli")
+    kontrol(v["schemaVersion"] == 3 and s["g1degisti"], "Göç: v1 kaydı v3'e yükseltilmeli")
     kontrol(v["tamamlanan"] == {d: True, "u-temel-tekrar": True, "eski-ders": True}, f"Göç: tamamlananlar korunmalı {v['tamamlanan']}")
     kontrol(v["xp"] == 120 and v["gunluk"] == {"2026-11-01": 40} and len(v["sinavlar"]) == 1 and v["tema"] == "koyu",
             "Göç: XP, seri, sınavlar ve ayarlar korunmalı")
     kontrol(v["ogeler"][q[0]]["kutu"] == 2 and v["ogeImza"].get(q[0]), "Göç: soru ustalığı korunmalı ve imza eklenmeli")
     kontrol(v["konular"][d]["d"] == 4 and v["kodlar"] == {"dizi-olustur": "x = 1"}, "Göç: barem ve kodlar korunmalı")
-    kontrol(v["araSinavlar"] == [] and len(v["bilinenBolumler"]) == s["bolumSayisi"], "Göç: yeni alanlar ve bölüm listesi eklenmeli")
+    kontrol(v["araSinavlar"] == [] and v["finalSinavlar"] == [] and v["gorulenFinal"] == [] and len(v["bilinenBolumler"]) == s["bolumSayisi"], "Göç: yeni alanlar ve bölüm listesi eklenmeli")
     kontrol(not s["g2degisti"], "Göç: güncel kayıt ikinci açılışta tekrar göç etmemeli")
     kontrol(s["g3"]["tamamlanan"] == {d + "-yeni": True} and d + "-yeni#3" in s["g3"]["ogeler"], f"Göç: ID eşlemesi {s['g3']}")
     kontrol(s["kayan"][q[1]]["kutu"] == 4 and s["kayan"][q[0]]["kutu"] == 1, f"Göç: kayan soru sırası imzayla eşlenmeli {s['kayan']}")
@@ -499,8 +499,125 @@ def ilerleme_testleri():
     print("İlerleme: v1→v2 göçü, ID eşlemesi, kayan soru sırası, yeni bölüm, sunucu birleştirmesi ve yedekler test edildi")
 
 
+# ============================ v2 → v3 göçü ve final testleri ============================
+
+GOC_V3_BETIGI = r"""
+const fs = require("fs");
+const kok = process.argv[1];
+const html = fs.readFileSync(kok + "/static/index.html", "utf8");
+const dosyalar = [...html.matchAll(/src="\/static\/mufredat\/([^"]+)"/g)].map((m) => kok + "/static/mufredat/" + m[1]);
+eval(dosyalar.map((f) => fs.readFileSync(f, "utf8")).join("\n") + ";globalThis.UNITELER = UNITELER;");
+const KAYIT = require(kok + "/static/kayit.js");
+const v2 = { schemaVersion: 2, tamamlanan: { a: true }, xp: 7, araSinavlar: [{ tarih: 3, yuzde: 80 }], sinavlar: [{ tarih: 1, puan: 5 }],
+  gorulenAraSinav: ["p1", "p2"], gorulenSinav: ["s1"] };
+const kopya = JSON.stringify(v2);
+const g = KAYIT.gocEt(JSON.parse(kopya));
+const g2 = KAYIT.gocEt(JSON.parse(JSON.stringify(g.veri)));
+console.log(JSON.stringify({ v: g.veri, degisti: g.degisti, g2degisti: g2.degisti, g2: g2.veri }));
+"""
+
+HW2_BETIGI = r"""
+const fs = require("fs"), vm = require("vm"), kok = process.argv[1];
+const kaynak = fs.readFileSync(kok + "/static/final-sinav.js", "utf8");
+const bas = kaynak.indexOf("function hw2Puan"), son = kaynak.indexOf("const hw2Sonuclari");
+const ctx = {}; vm.createContext(ctx);
+vm.runInContext(kaynak.slice(bas, son) + "\nglobalThis.hw2Puan = hw2Puan;", ctx);
+const W = { A: 40, B: 35, C: 25 };
+const mk = (g, p) => ({ q: { gorev: g }, puan: p });
+const r = (l) => ctx.hw2Puan(l, W);
+const A = [mk("A", 1), mk("A", 1)], B = [mk("B", 1), mk("B", 0)], C = [mk("C", 0)];
+console.log(JSON.stringify({
+  hepsi: r([mk("A", 1), mk("B", 1), mk("C", 1)]).puan,
+  karma: r([mk("A", 1), mk("A", 1), mk("B", 1), mk("B", 0), mk("C", 0)]).puan,
+  bosC: r([mk("A", 1), mk("B", 0)]).puan,
+  bosC2: r([mk("A", 1), mk("B", 1)]).puan,
+  hic: r([]),
+}));
+"""
+
+
+def final_testleri():
+    r = subprocess.run(["node", "-e", GOC_V3_BETIGI, str(KLASOR)], capture_output=True, text=True)
+    if r.returncode != 0:
+        hata(f"Göç v2→v3: betik çalışmadı {r.stderr[-400:]}")
+    else:
+        g = json.loads(r.stdout)
+        v = g["v"]
+        kontrol(v["schemaVersion"] == 3 and g["degisti"], "Göç v2→v3: sürüm 3 olmalı ve değişti işaretlenmeli")
+        kontrol(v["araSinavlar"] == [{"tarih": 3, "yuzde": 80}] and v["sinavlar"] == [{"tarih": 1, "puan": 5}] and v["gorulenAraSinav"] == ["p1", "p2"],
+                f"Göç v2→v3: eski ara sınav/sınav kayıtları aynen korunmalı {v}")
+        kontrol(v["finalSinavlar"] == [] and v["gorulenFinal"] == [], "Göç v2→v3: finalSinavlar ve gorulenFinal dizi olarak eklenmeli")
+        kontrol(v["tamamlanan"] == {"a": True} and v["xp"] == 7, "Göç v2→v3: tamamlanan/XP korunmalı")
+        kontrol(not g["g2degisti"] and g["g2"] == v, "Göç v2→v3: v3 tekrar göçte değişmemeli")
+
+    import final_sinav as F
+    import ara_sinav
+    import kapsam_raporu
+    K = F.KAPSAM
+    # Kapsam haritası tutarlılığı
+    muf = kapsam_raporu.mufredat()
+    uid = {u["id"]: {d["id"] for d in u["dersler"]} for u in muf}
+    tum_dersler = set().union(*uid.values())
+    for u, ku in K["uniteler"].items():
+        kontrol(u in uid, f"Final haritası: ünite müfredatta yok: {u}")
+        if "baslik" in ku:
+            kontrol(ku["baslik"] in K["basliklar"], f"Final haritası: {u} başlığı basliklar'da yok: {ku['baslik']}")
+        for d, kd in (ku.get("dersler") or {}).items():
+            kontrol(d in tum_dersler, f"Final haritası: ders müfredatta yok: {d}")
+            if kd.get("baslik"):
+                kontrol(kd["baslik"] in K["basliklar"], f"Final haritası: {d} başlığı basliklar'da yok: {kd['baslik']}")
+    # Ağırlıklar
+    ag = K["agirliklar"]
+    kontrol(sum(ag.values()) == 100, f"Final ağırlıkları toplamı 100 olmalı: {sum(ag.values())}")
+    kontrol(set(ag) == set(F.ANA_BASLIKLAR) and len(ag) == 8, f"Final ağırlıkları 8 ana başlığı kapsamalı: {sorted(ag)}")
+    # Gerçek bir final denemesinde başlık sayıları dagit ile ±1 uyuşmalı
+    import final_sinav_kontrol as FK
+    konular = FK.final_konular()
+    d = F.final_olustur(konular=konular)
+    sayim = {}
+    for q in d["sorular"]:
+        sayim[q["baslik"]] = sayim.get(q["baslik"], 0) + 1
+    beklenen = ara_sinav.dagit(K["varsayilan"]["adet"], ag, set(sayim) | set(ag), F.ANA_BASLIKLAR)
+    kontrol(len(d["sorular"]) == K["varsayilan"]["adet"], f"Final: ana bölüm {len(d['sorular'])} soru")
+    for b in F.ANA_BASLIKLAR:
+        kontrol(abs(sayim.get(b, 0) - beklenen.get(b, 0)) <= 1, f"Final: {b} başlığında {sayim.get(b, 0)} soru, dagit {beklenen.get(b)}")
+    # HW2
+    h = K["hw2"]
+    gor = {g["gorev"]: (g["adet"], g["agirlik"]) for g in h["gorevler"].values()}
+    kontrol(h["adet"] == 12 and gor == {"A": (5, 40), "B": (4, 35), "C": (3, 25)}, f"HW2: adet/görev/ağırlık beklenenden farklı {h}")
+    kontrol(len(d["hw2"]) == 12 and all(q["bolum"] == "hw2" and q["baslik"] == "HW2" for q in d["hw2"]), "HW2: 12 soru ve bolum=hw2 olmalı")
+    kontrol({q["gorev"] for q in d["hw2"]} == {"A", "B", "C"}, "HW2: üç görevden soru gelmeli")
+    r = subprocess.run(["node", "-e", HW2_BETIGI, str(KLASOR)], capture_output=True, text=True)
+    if r.returncode != 0:
+        hata(f"HW2 puanı: betik çalışmadı {r.stderr[-400:]}")
+    else:
+        p = json.loads(r.stdout)
+        kontrol(p["hepsi"] == 100, f"HW2 puanı: hepsi doğruysa 100, geldi {p['hepsi']}")
+        kontrol(p["karma"] == 57.5, f"HW2 puanı: A tam/B yarım/C sıfır 57.5 olmalı, geldi {p['karma']}")
+        kontrol(abs(p["bosC"] - 40 * 100 / 75) < 0.06 and p["bosC2"] == 100 and p["hic"] is None,
+                f"HW2 puanı: sorusu olmayan görev ağırlığı oransal dağıtılmalı {p}")
+    # FINAL_KAPSAM.md güncel mi
+    r = subprocess.run([sys.executable, str(KLASOR / "kapsam_raporu.py"), "--kontrol"], capture_output=True, text=True)
+    kontrol(r.returncode == 0, f"FINAL_KAPSAM.md/SINAV_KAPSAM.md güncel değil: {(r.stdout + r.stderr)[-300:]}")
+    # Soru üreten her ders arayüzde final kapsamında mı (final_sinav_kontrol'ün tutarlılık fonksiyonu)
+    istemci = FK.istemci_final_kapsami()
+    kontrol(istemci is not None, "Final: istemci kapsam betiği çalışmadı")
+    if istemci:
+        uretenler = {k for _, _, k, _ in F.ara_sablonlari() + F.SABLONLAR}
+        on = len(FK.hatalar)
+        FK.gorunurluk_kontrolu([{"konu": k} for k in sorted(uretenler & set(konular))], set(istemci["gorunur"]), "Test")
+        yeni_hatalar = FK.hatalar[on:]
+        del FK.hatalar[on:]
+        kontrol(not yeni_hatalar, f"Final: soru üreten ders kapsamda görünmüyor {yeni_hatalar[:3]}")
+        # Negatif kontrol: kapsam dışı ders hata vermeli
+        FK.gorunurluk_kontrolu([{"konu": "yok-ders"}], set(istemci["gorunur"]), "Test")
+        kontrol(len(FK.hatalar) == on + 1, "Final: kapsam dışı soru üreten ders hata vermeli")
+        del FK.hatalar[on:]
+    print("Final: v2→v3 göçü, kapsam haritası, ağırlıklar, HW2 puanlaması, kapsam raporu ve kapsam tutarlılığı test edildi")
+
+
 TESTLER = [sure_testleri, terminal_testleri, not_testleri, pdf_testleri, ozet_testleri, claude_sekmesi_testleri,
-           kapsam_testleri, degerlendirme_testleri, ara_sinav_testleri, ilerleme_testleri]
+           kapsam_testleri, degerlendirme_testleri, ara_sinav_testleri, ilerleme_testleri, final_testleri]
 
 if __name__ == "__main__":
     # Notlar gerçek veri/ klasörüne değil geçici klasöre yazılsın (app import edilmeden önce)

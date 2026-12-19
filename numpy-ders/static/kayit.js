@@ -10,7 +10,7 @@
 const KAYIT = (() => {
   const ANAHTAR = "se422-ders-v1";
   const YEDEK_ANAHTAR = "se422-ders-yedekler"; // sunucuya henüz ulaşmamış göç öncesi yedekler
-  const SURUM = 2;
+  const SURUM = 3;
 
   // Bir ders/bölüm/alıştırma id'si değişirse eşlemeyi buraya ekle: { "eski-id": "yeni-id" }.
   // Soru id'leri ("<ders-id>#<adım sırası>") ders id'siyle birlikte çevrilir; adım sırası kayarsa
@@ -18,8 +18,8 @@ const KAYIT = (() => {
   const ID_ESLESME = {};
 
   const varsayilan = () => ({
-    schemaVersion: SURUM, tamamlanan: {}, ogeler: {}, ogeImza: {}, xp: 0, gunluk: {}, ses: true, sinavlar: [], araSinavlar: [],
-    gorulenSinav: [], gorulenUretilen: [], gorulenAraSinav: [], kodlar: {}, konular: {}, oturumlar: [], tema: "sistem",
+    schemaVersion: SURUM, tamamlanan: {}, ogeler: {}, ogeImza: {}, xp: 0, gunluk: {}, ses: true, sinavlar: [], araSinavlar: [], finalSinavlar: [],
+    gorulenSinav: [], gorulenUretilen: [], gorulenAraSinav: [], gorulenFinal: [], kodlar: {}, konular: {}, oturumlar: [], tema: "sistem",
     sureler: {}, notAyar: { bosBolumler: "goster" }, bilinenBolumler: [],
   });
 
@@ -67,6 +67,12 @@ const KAYIT = (() => {
       v.gorulenAraSinav = dizi(v.gorulenAraSinav);
       v.ogeImza = nesne(v.ogeImza);
       v.bilinenBolumler = dizi(v.bilinenBolumler);
+      return v;
+    },
+    2: (v) => {
+      // v3: final sınavı denemeleri (sonuçlar + görülen soru parmakları); eski alanlara dokunulmaz
+      v.finalSinavlar = dizi(v.finalSinavlar);
+      v.gorulenFinal = dizi(v.gorulenFinal);
       return v;
     },
   };
