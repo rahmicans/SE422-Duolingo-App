@@ -1,0 +1,207 @@
+{
+  "aciklama": "Final sınavı (Module 1–4 + Homework 2) kapsam haritası. Tek kaynak: arayüz (Final rozeti, filtre, süre) ve final_sinav.py (deneme soruları) bunu okur; ara sınav için static/sinav-kapsam.json ayrıdır. kapsam: ici | disi | belirsiz. Öncelik: slayt > ders > ünite. Ders girdisindeki isteğe bağlı baslik alanı dersi ünitesinden farklı bir başlığa sayar. agirliklar: ana bölümün varsayılan başlık ağırlıkları (%). varsayilan: soru sayısı ve süre (dk). hw2: ayrı bölüm (100 üzerinden ayrı puan, genel puana katılmaz).",
+  "basliklar": {
+    "1.1": "What is Data Science",
+    "1.2": "Python Basics",
+    "1.3": "Python for Data Science",
+    "1.4": "Introduction to NumPy",
+    "1.5": "Data Manipulation with Pandas",
+    "M2": "Module 2: Data Visualization",
+    "M3": "Module 3: Linear Algebra & Statistics Review",
+    "M4": "Module 4: Predictive Modeling",
+    "HW2": "Homework 2 (ayrı bölüm)"
+  },
+  "agirliklar": {
+    "1.1": 2,
+    "1.2": 8,
+    "1.3": 2,
+    "1.4": 8,
+    "1.5": 25,
+    "M2": 18,
+    "M3": 18,
+    "M4": 19
+  },
+  "varsayilan": {
+    "adet": 30,
+    "sure": 80
+  },
+  "hw2": {
+    "adet": 12,
+    "gorevler": {
+      "hw2-a": {
+        "gorev": "A",
+        "adet": 5,
+        "agirlik": 40
+      },
+      "hw2-b": {
+        "gorev": "B",
+        "adet": 4,
+        "agirlik": 35
+      },
+      "hw2-c": {
+        "gorev": "C",
+        "adet": 3,
+        "agirlik": 25
+      }
+    }
+  },
+  "uniteler": {
+    "u-vb": {
+      "baslik": "1.1",
+      "kapsam": "ici",
+      "not": "Ders slaytı yok (slayt dışı); genel kabul gören içerik. Moodle materyaliyle karşılaştırılmalı."
+    },
+    "u-temel": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-kontrol": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-fonk": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-dosya": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-liste": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": "",
+      "dersler": {
+        "liste-grafik": {
+          "baslik": "M2",
+          "not": "matplotlib grafikleri (slayt 35–57): finalde Module 2 (Data Visualization) başlığına sayılır."
+        }
+      }
+    },
+    "u-str": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-sozluk": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-sinif": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-kalitim": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-ozyineleme": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-vt": {
+      "baslik": "1.2",
+      "kapsam": "belirsiz",
+      "not": "Veritabanı programlama (SQLite/SQL) duyurudaki 'Python Basics' başlığına girip girmediği belirsiz; finalde soru üretilmez."
+    },
+    "u-ortam": {
+      "baslik": "1.3",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-np1": {
+      "baslik": "1.4",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-np2": {
+      "baslik": "1.4",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-pd": {
+      "baslik": "1.5",
+      "kapsam": "ici",
+      "not": "Bölüm 15'in tamamı final kapsamında (ara sınavdaki I/O, seçim, filtre, birleştirme, groupby, reshape, zaman istisnaları kaldırıldı).",
+      "dersler": {
+        "pd-zaman": {
+          "not": "Zaman serisinden yalnızca pd.to_datetime ve tarihle loc seçimi sorulur; resample, date_range ve .dt ayrıntıları sorulmaz."
+        }
+      }
+    },
+    "u-hw1": {
+      "baslik": "1.2",
+      "kapsam": "ici",
+      "not": "Finalde ayrı başlık yok (ağırlık 0): Homework 1 kavramları; hw1_* şablonları 1.2 (Task 1–3) ve 1.4 (Task 4–5) etiketiyle sorulur. Slayt yok (ödev metni content/odev1.md).",
+      "dersler": {
+        "hw1-t4": {
+          "baslik": "1.4"
+        },
+        "hw1-t5": {
+          "baslik": "1.4"
+        }
+      }
+    },
+    "u-gorsel": {
+      "baslik": "M2",
+      "kapsam": "ici",
+      "not": ""
+    },
+    "u-grafik": {
+      "baslik": "M2",
+      "kapsam": "ici",
+      "not": "Slayt yok: hocanın Visualization.ipynb defterinden özetlendi (notebook, slayt dışı)."
+    },
+    "u-pd2": {
+      "baslik": "1.5",
+      "kapsam": "ici",
+      "not": "Slayt yok: hocanın Pandas_Content.ipynb defteri (notebook, slayt dışı). Özet yapay zekâ ile üretildi; hocanın defteriyle karşılaştır. Korelasyon, describe ve quantile yalnızca 1.5 altında sorulur."
+    },
+    "u-la": {
+      "baslik": "M3",
+      "kapsam": "ici",
+      "not": "Slayt yok: hocanın notebook'undan özetlendi (slayt dışı). Özet yapay zekâ ile üretildi; hocanın defteriyle karşılaştır."
+    },
+    "u-ist": {
+      "baslik": "M3",
+      "kapsam": "ici",
+      "not": "Slayt yok: hocanın notebook'undan özetlendi (slayt dışı). Özet yapay zekâ ile üretildi; hocanın defteriyle karşılaştır."
+    },
+    "u-model": {
+      "baslik": "M4",
+      "kapsam": "ici",
+      "not": "Slayt yok: hocanın notebook'undan özetlendi (slayt dışı). Özet yapay zekâ ile üretildi; hocanın defteriyle karşılaştır.",
+      "dersler": {
+        "sp-stats": {
+          "baslik": "M3",
+          "not": "scipy.stats (t-testi, skew/kurtosis): finalde Module 3 (Statistics) başlığına sayılır. Slayt yok: hocanın notebook'undan özetlendi (slayt dışı). Özet yapay zekâ ile üretildi; hocanın defteriyle karşılaştır."
+        }
+      }
+    },
+    "u-ml": {
+      "baslik": "M4",
+      "kapsam": "ici",
+      "not": "Slayt yok: hocanın notebook'undan özetlendi (slayt dışı). Özet yapay zekâ ile üretildi; hocanın defteriyle karşılaştır."
+    },
+    "u-hw2": {
+      "baslik": "HW2",
+      "kapsam": "ici",
+      "not": "Ayrı bölüm: 12 soru (Task A/B/C = 5/4/3, puan ağırlığı 40/35/25), 100 üzerinden ayrı puan. Kaynak content/odev2.md; ödevin birebir çözümü sorulmaz, kavramlar farklı veriyle sorulur. Slayt yok (slayt dışı)."
+    }
+  },
+  "bekleyen": [
+    {
+      "ad": "Moodle zorunlu ve ek materyaller",
+      "dosya": "content/",
+      "not": "Gelince content/ klasörüne eklenecek."
+    }
+  ]
+}

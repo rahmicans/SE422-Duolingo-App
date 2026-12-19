@@ -32,6 +32,7 @@ SINAV = str(KLASOR / "sinav.py")
 VARYANT = str(KLASOR / "varyant.py")
 PDF_URET = str(KLASOR / "pdf_uret.py")
 ARA_SINAV = str(KLASOR / "ara_sinav.py")
+FINAL_SINAV = str(KLASOR / "final_sinav.py")
 
 # Kullanıcı kodu (dosya örnekleri dahil) proje klasörünü kirletmesin diye geçici klasörde çalışır
 CALISMA = Path(tempfile.gettempdir()) / "se422-calisma"
@@ -156,15 +157,33 @@ def sinav_uret(gorulen):
     return {"sorular": json.loads(sonuc.stdout)}
 
 
-def ara_sinav_uret(istek):
-    """Ara sınav denemesi (ara_sinav.py, .venv'de). konular: istemcinin kapsam haritasından hesapladığı {ders_id: "1.x"}."""
+def _deneme_girdisi(istek):
+    """Ara sınav ve final denemesinin ortak girdi doğrulaması. konular: istemcinin kapsam haritasından hesapladığı {ders_id: başlık}."""
     konular = {k: v for k, v in (istek.get("konular") or {}).items() if isinstance(k, str) and isinstance(v, str)}
-    girdi = {"adet": max(1, min(int(istek.get("adet", 30)), 80)), "agirliklar": istek.get("agirliklar") or {},
-             "konular": konular, "gorulen": [g for g in istek.get("gorulen", []) if isinstance(g, str)][-4000:]}
-    sonuc = subprocess.run([PYTHON, ARA_SINAV], input=json.dumps(girdi), capture_output=True, text=True, timeout=60, cwd=CALISMA)
+    return {"adet": max(1, min(int(istek.get("adet", 30)), 80)), "agirliklar": istek.get("agirliklar") or {},
+            "konular": konular, "gorulen": [g for g in istek.get("gorulen", []) if isinstance(g, str)][-4000:]}
+
+
+def _deneme_calistir(betik, girdi, zaman_asimi=60):
+    """Deneme üreticisini (.venv'de) alt süreçte çalıştırır; (çıktı JSON'u, hata) döndürür."""
+    sonuc = subprocess.run([PYTHON, betik], input=json.dumps(girdi), capture_output=True, text=True, timeout=zaman_asimi, cwd=CALISMA)
     if sonuc.returncode != 0:
-        return {"hata": sonuc.stderr[-800:] or "Deneme oluşturulamadı."}
-    return {"sorular": json.loads(sonuc.stdout)}
+        return None, {"hata": sonuc.stderr[-800:] or "Deneme oluşturulamadı."}
+    return json.loads(sonuc.stdout), None
+
+
+def ara_sinav_uret(istek):
+    """Ara sınav denemesi (ara_sinav.py, .venv'de)."""
+    cikti, hata = _deneme_calistir(ARA_SINAV, _deneme_girdisi(istek))
+    return hata or {"sorular": cikti}
+
+
+def final_sinav_uret(istek):
+    """Final denemesi (final_sinav.py, .venv'de): {"sorular": [ana bölüm], "hw2": [HW2 bölümü]}."""
+    girdi = _deneme_girdisi(istek)
+    girdi["hw2Adet"] = max(0, min(int(istek.get("hw2Adet", 12)), 40))
+    cikti, hata = _deneme_calistir(FINAL_SINAV, girdi, 90)
+    return hata or {"sorular": cikti.get("sorular", []), "hw2": cikti.get("hw2", [])}
 
 
 def varyant_uret(konular, adet, gorulen):
@@ -349,11 +368,12 @@ def ilerleme_birlestir(eski, yeni):
     s["schemaVersion"] = max(sayi(eski.get("schemaVersion")), sayi(yeni.get("schemaVersion")))
     a, b = liste("sinavlar")
     s["sinavlar"] = _liste_birlestir(a, b, lambda x: x.get("tarih"))
-    a, b = liste("araSinavlar")
-    s["araSinavlar"] = _liste_birlestir(a, b, lambda x: x.get("tarih"))
+    for ad in ("araSinavlar", "finalSinavlar"):
+        a, b = liste(ad)
+        s[ad] = _liste_birlestir(a, b, lambda x: x.get("tarih"))
     a, b = liste("oturumlar")
     s["oturumlar"] = _liste_birlestir(a, b, lambda x: (x.get("t"), x.get("tur")))
-    for ad in ("gorulenSinav", "gorulenUretilen", "gorulenAraSinav", "bilinenBolumler"):
+    for ad in ("gorulenSinav", "gorulenUretilen", "gorulenAraSinav", "gorulenFinal", "bilinenBolumler"):
         a, b = liste(ad)
         s[ad] = _sira_birlestir(a, b)
     return s
@@ -520,6 +540,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(varyant_uret(konular, adet, istek.get("gorulen", [])[-4000:]))
         elif self.path == "/api/ara-sinav":
             self._json(ara_sinav_uret(istek))
+        elif self.path == "/api/final-sinav":
+            self._json(final_sinav_uret(istek))
         elif self.path == "/api/sinav":
             self._json(sinav_uret(istek.get("gorulen", [])))
         elif self.path == "/api/kontrol":

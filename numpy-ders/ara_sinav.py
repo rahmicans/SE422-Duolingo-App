@@ -58,15 +58,20 @@ def deger(kurulum, ifade):
     return eval(ifade, ad)
 
 
+def kayitci(liste):
+    """Şablon dekoratörü üretir: @sablon(başlık, tip, konu) fonksiyonu (başlık, tip, konu, fonksiyon) olarak listeye ekler.
+    final_sinav.py kendi listesi için aynı mekanizmayı kullanır."""
+    def sablon(baslik, tip, konu):
+        def kaydet(f):
+            liste.append((baslik, tip, konu, f))
+            return f
+        return kaydet
+    return sablon
+
+
 # Şablon kaydı: (başlık, tip, konu, fonksiyon)
 SABLONLAR = []
-
-
-def sablon(baslik, tip, konu):
-    def kaydet(f):
-        SABLONLAR.append((baslik, tip, konu, f))
-        return f
-    return kaydet
+sablon = kayitci(SABLONLAR)
 
 
 def bos(cevaplar, sayisal=False, ifade=None, kod=False):
@@ -1040,16 +1045,19 @@ def tamamla_bosluga(q):
                          "ar-" + q["parmak"], hedef=q["hedef"])
 
 
-def ureticiler(konular):
-    tum = [(b, t, k, f) for b, t, k, f in SABLONLAR if k in konular] + mevcut_ureticiler(konular)
-    return tum
+def ureticiler(konular, sablonlar=None, konu_basligi=False, mevcut_konular=None):
+    """sablonlar: varsayılan SABLONLAR · konu_basligi: başlık şablonun etiketinden değil konular[konu]'dan alınır (final, aynı
+    şablonu farklı başlıkla kullanır) · mevcut_konular: varyant/sinav üreticilerinin kullanılacağı konular (varsayılan: konular)."""
+    kaynak = SABLONLAR if sablonlar is None else sablonlar
+    tum = [(konular[k] if konu_basligi else b, t, k, f) for b, t, k, f in kaynak if k in konular]
+    return tum + mevcut_ureticiler(konular if mevcut_konular is None else mevcut_konular)
 
 
 # ============================ Deneme sınavı ============================
 
-def dagit(adet, agirliklar, mevcut):
+def dagit(adet, agirliklar, mevcut, basliklar=None):
     """Soru sayısını başlıklara ağırlığa göre (en büyük kalan yöntemi) dağıtır; üreticisi olmayan başlık atlanır."""
-    ag = {b: max(0.0, float(agirliklar.get(b, 0))) for b in BASLIKLAR if b in mevcut}
+    ag = {b: max(0.0, float(agirliklar.get(b, 0))) for b in (basliklar or BASLIKLAR) if b in mevcut}
     toplam = sum(ag.values()) or 1.0
     ham = {b: adet * w / toplam for b, w in ag.items()}
     sayi = {b: int(v) for b, v in ham.items()}
@@ -1058,15 +1066,19 @@ def dagit(adet, agirliklar, mevcut):
     return sayi
 
 
-def deneme_olustur(adet=30, agirliklar=None, konular=None, gorulen=()):
+def deneme_olustur(adet=30, agirliklar=None, konular=None, gorulen=(), basliklar=None, sablonlar=None, konu_basligi=False,
+                   mevcut_konular=None):
+    """basliklar: dağıtılacak başlıklar (varsayılan BASLIKLAR); diğerleri için bkz. ureticiler()."""
     konular = konular or {}
+    basliklar = list(basliklar or BASLIKLAR)
     gorulen = set(gorulen)
-    tum = ureticiler(konular)
+    tum = ureticiler(konular, sablonlar, konu_basligi, mevcut_konular)
     for s in ek_sorular():
-        if s.get("baslik") in BASLIKLAR and s.get("konu") in konular:
-            tum.append((s["baslik"], s["tip"], s["konu"], lambda s=s: dict(s)))
+        b = konular.get(s.get("konu")) if konu_basligi else s.get("baslik")
+        if b in basliklar and s.get("konu") in konular:
+            tum.append((b, s["tip"], s["konu"], lambda s=s: dict(s)))
     mevcut = {b for b, *_ in tum}
-    sayi = dagit(adet, agirliklar or {b: 1 for b in BASLIKLAR}, mevcut)
+    sayi = dagit(adet, agirliklar or {b: 1 for b in basliklar}, mevcut, basliklar)
     sorular, kullanilan = [], set()
     sira = random.randrange(len(TIPLER))  # tip sırası başlıklar arasında sürer: az sorulu denemede de üç tip karışır
     for baslik, n in sayi.items():
